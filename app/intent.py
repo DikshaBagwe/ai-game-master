@@ -19,13 +19,27 @@ NUMBERS = {
 HAGGLING = (
     r"\bfor free\b|\bfree of charge\b|\bdiscount\b|\bcheaper\b|\bhalf price\b|"
     r"\bon credit\b|\bdeal\?|\bi'?ll (give|pay|offer)\b|\bi (will )?offer\b|"
-    r"\bwill you take\b|\bhow about\b|\bgives? me\b.*\bfree\b"
+    r"\b(will|would) you (take|accept)\b|\bhow about\b|\bgives? me\b.*\bfree\b"
 )
 
 
 def looks_like_data(text: str) -> bool:
     """Pasted JSON is not something a player says."""
     return text.lstrip().startswith(("{", "["))
+
+
+def is_refusal_to_act(text: str) -> bool:
+    """A single instruction not to do something, such as "don't take it"."""
+    said = text.lower().strip()
+    if re.search(r"[,;.]|\b(and|then|but|instead)\b", said.rstrip(".!")):
+        return False
+    return re.match(r"(please )?(don'?t|do not|never)\b", said) is not None
+
+
+def spoken_prices(text: str) -> list[int]:
+    """Every "N coins" figure in the text, in digits or words."""
+    amount = r"\b(\d+|" + "|".join(NUMBERS) + r") coins?\b"
+    return [NUMBERS[n] if n in NUMBERS else int(n) for n in re.findall(amount, text.lower())]
 
 
 def unclear_movement(text: str) -> str | None:
@@ -49,12 +63,17 @@ def is_haggling(world: World, text: str, state: GameState) -> bool:
     said = text.lower()
     if re.search(HAGGLING, said):
         return True
-    amount = r"\b(\d+|" + "|".join(NUMBERS) + r") coins?\b"
-    offered = [NUMBERS[n] if n in NUMBERS else int(n) for n in re.findall(amount, said)]
+    offered = spoken_prices(said)
     if not offered:
         return False
     # Naming the listed price is fine; any other figure is an offer.
-    named = [i for i in state.stock if world.items[i]["name"] in said]
+    named = [
+        i for i in state.stock
+        if any(
+            re.search(rf"\b{re.escape(word)}\b", said)
+            for word in [world.items[i]["name"], *world.items[i].get("aliases", [])]
+        )
+    ]
     listed = {state.stock[i] for i in named} or set(state.stock.values())
     listed |= {world.sell_price(i) for i in state.inventory if world.items[i].get("sellable")}
     return any(figure not in listed for figure in offered)

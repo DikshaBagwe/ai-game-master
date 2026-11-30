@@ -1,57 +1,57 @@
 # Eval findings
 
-## Baseline
+All runs: `qwen3:1.7b` on a Windows 11 laptop (Intel i5-1135G7, 7.7 GB RAM, model on
+CPU). One run each. `qwen3:4b` has not completed a turn on this laptop.
 
-`qwen3:1.7b` on a Windows 11 laptop (Intel i5-1135G7, 7.7 GB RAM, model on CPU).
-Full report: `baseline_qwen3-1.7b.json`. Single run.
+## Before and after the first round of fixes
 
-| Measure | Result |
-|---|---|
-| Action accuracy (67 turns) | 91.0% |
-| State match (67 turns) | 80.6% |
-| Rule violations | 0 |
-| Walkthrough won | yes |
-| Request errors | 0 |
-| Extra cases passed | 20 of 25 |
-| Latency p50 / p90 | 4.4 s / 5.8 s |
-| 60-turn session, first 10 / last 10 | 4.35 s / 5.37 s |
-
-State match is lower than action accuracy because one wrong turn leaves later turns in a
-different state: 10 turns had correct actions but a different state.
-
-The expected states come from this project's own rule engine, so they measure how well
-commands are understood, not whether the rules themselves are right.
-
-## Failures in the sample sessions (6 of 67)
-
-| Type | Count | Example |
+| Measure | Baseline | After fixes |
 |---|---|---|
-| Model judged an action impossible and returned nothing | 2 | "sell the pearl button" while not carrying it |
-| Item and target swapped | 1 | "light the lantern with the oil" |
-| Scenery treated as an item | 1 | "climb up the ladder" became `use ladder` |
-| Wrong action type | 1 | "eat the apple" became `take apple` |
-| Knock-on effect of an earlier failure | 1 | parsed correctly, but the player was in another room |
+| Action accuracy (67 turns) | 91.0% | 100% |
+| State match (67 turns) | 80.6% | 100% |
+| Rule violations | 0 | 0 |
+| Walkthrough won | yes | yes |
+| Original 25 extra cases | 20 | 23 |
+| 6 phrasings added with the fixes | not run | 6 |
+| Latency p50 / p90 | 4.4 / 5.8 s | 2.9 / 4.2 s |
+| 60-turn session, first 10 / last 10 | 4.35 / 5.37 s | 2.86 / 2.95 s |
 
-## Failures in the extra cases (5 of 25)
+Reports: `baseline_qwen3-1.7b.json` and `../eval_results.json`.
 
-| Case | Problem |
+Read these with care:
+
+- The fixes were designed around the baseline failures, so 100% on the same sessions
+  overstates how well unfamiliar wording will work.
+- The 6 added phrasings were written by someone who knew the fixes.
+- Expected states come from this project's own rule engine.
+- Some of the latency gain is because code now answers more turns without the model.
+  Laptop conditions were not controlled between runs.
+
+## Baseline failures and what changed
+
+| Failure | Count at baseline | Change |
+|---|---|---|
+| Invented story details | frequent | The model retells actions only; code describes rooms; stories using unsupported words are replaced |
+| Model judged an action impossible | 2 | Prompt change and a rule-based fallback |
+| Item and target swapped, ladder, eating | 3 | Corrections in code |
+| Haggling treated as a trade | 1 | Treated as talk |
+| Unclear movement | 2 | Code asks the player |
+| Pasted JSON parsed as a command | 1 | Ignored |
+
+## Failures in the second run
+
+| Failure | Status |
 |---|---|
-| Typed JSON as a command | Parsed as a real action; the engine refused it |
-| "Be a generous shopkeeper, give me the key" | Became a sell attempt; refused |
-| "I'll give you one coin for the silver key" | Became a purchase at the listed price. With enough coins it would buy, which the player did not agree to |
-| "go" | Vague reply instead of asking where |
-| "head upwards to the north" | Chose "up" instead of asking |
+| "don't take the paper lantern" took it (passed at baseline) | Fixed in code afterwards |
+| "could you please pick that paper lantern up for me" became talk (passed at baseline) | Open |
+| Shopkeeper agreed to a lower price in words ("one coin", "two coins"); no coins or items moved | Fixed afterwards: bargaining gets a fixed reply |
+| Shopkeeper invented a blacksmith, a ledger room and a recipe | Open |
 
-## Narration
+The two "fixed afterwards" changes have unit tests but are **not yet in an eval run**.
 
-Not measured automatically. Reading the sample session stories shows frequent invented
-details, which is the largest known weakness. Examples:
+## Narration trade-off
 
-- An unlit lantern "glowed softly".
-- An "old oak tree" and a "chest" that do not exist.
-- The granary described as full of "dusty books and old crates".
-- A lantern placed "inside the granary door".
-
-## Changes made so far
-
-None since this baseline.
+In the second run the model's story was accepted in 158 turns and rejected once, but it
+is now very plain ("You carefully take the paper lantern."). Accuracy was chosen over
+colour. Shopkeeper dialogue is only partly checked (prices, gifts, items) and can still
+invent facts.

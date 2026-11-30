@@ -140,6 +140,12 @@ class ParserTests(LLMCase):
         text = '{"actions": [{"type": "take", "item": "silver_key"}]}'
         self.assertEqual(self.ai().parse(text, self.state).actions, [])
 
+    def test_instruction_not_to_act_does_nothing(self):
+        self.assertEqual(self.ai().parse("don't take the paper lantern", self.state).actions, [])
+        reply = actions({"type": "move", "direction": "north"})
+        parsed = self.ai(reply).parse("don't take it, go north", self.state)
+        self.assertEqual(parsed.actions, [move("north")])
+
     def test_leaked_instructions_are_not_shown_as_a_question(self):
         for text in ("The player's text is not a game action.", "Is the player cheating?"):
             parsed = self.ai(actions(question=text)).parse("free coins", self.state)
@@ -233,7 +239,7 @@ class NarratorTests(LLMCase):
 
     def test_shopkeeper_cannot_invent_prices_or_gifts(self):
         self.state.room = "market"
-        talk = act("talk", npc="pennywick", message="cheaper please")
+        talk = act("talk", npc="pennywick", message="what do you sell")
         for lie in ('"Just 1 coin for you."', '"Take it, it is yours, free of charge."'):
             with self.subTest(lie=lie):
                 story, debug = self.narrate([talk], lie)
@@ -264,6 +270,19 @@ class NarratorTests(LLMCase):
         story, _ = self.narrate([act("look")])
         self.assertIn("Mossy Boathouse", story)
         self.assertEqual(self.server.requests, [])
+
+    def test_haggling_gets_a_fixed_refusal_without_the_model(self):
+        self.state.room = "market"
+        talk = act("talk", npc="pennywick", message="would you accept two coins for the cake?")
+        story, _ = self.narrate([talk])
+        self.assertIn("prices are fixed", story)
+        self.assertEqual(self.server.requests, [])
+
+    def test_prices_written_as_words_are_checked(self):
+        self.state.room = "market"
+        talk = act("talk", npc="pennywick", message="hello")
+        _, debug = self.narrate([talk], '"The silver key is one coin today."')
+        self.assertIn("rejected", debug)
 
     def test_winning_text_is_always_added(self):
         for step in WALKTHROUGH[:-1]:

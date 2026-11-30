@@ -10,10 +10,14 @@ import time
 
 from app.ai import ParseResult
 from app.engine import ActionResult, Engine
-from app.intent import is_haggling, looks_like_data, unclear_movement
+from app.intent import (
+    is_haggling, is_refusal_to_act, looks_like_data, spoken_prices, unclear_movement,
+)
 from app.llm import LLMClient
 from app.grounding import ungrounded
-from app.narration import NOT_UNDERSTOOD, refusal, shop_reply, surroundings, template
+from app.narration import (
+    NOT_UNDERSTOOD, haggle_reply, refusal, shop_reply, surroundings, template,
+)
 from app.prompts import (
     ACTION_TYPES, PARSE_SCHEMA, narrator_messages, parser_messages, shopkeeper_messages,
 )
@@ -46,8 +50,8 @@ class LLMAI:
         if bare and not history:
             return ParseResult(question=f"What do you want to {bare.group(1)}?")
 
-        if looks_like_data(text):
-            return ParseResult(debug={"parser": "code", "reason": "looks like data"})
+        if looks_like_data(text) or is_refusal_to_act(text):
+            return ParseResult(debug={"parser": "code", "reason": "not a command"})
         question = unclear_movement(text)
         if question:
             return ParseResult(question=question, debug={"parser": "code"})
@@ -257,10 +261,18 @@ class LLMAI:
             story = template(self.engine, results, state) if results else NOT_UNDERSTOOD
             return self._finish(story, state), {"narrator": "template"}
 
+        # Bargaining gets a fixed answer, so the shopkeeper can never agree to a deal.
+        said = (talk.args.get("message") or text) if talk else ""
+        if talk and is_haggling(self.world, said, state):
+            others = [r for r in results if r is not talk]
+            story = haggle_reply(self.engine, state)
+            if others:
+                story = f"{template(self.engine, others, state)} {story}"
+            return self._finish(story, state), {"narrator": "template"}
+
         ending = self._ending(state)
         events = [e.removesuffix(" " + ending) if ending else e for e in events]
         if talk:
-            said = talk.args.get("message") or text
             messages = shopkeeper_messages(self.world, state, events, said)
             temperature = 0.3
         else:
@@ -321,7 +333,7 @@ class LLMAI:
             allowed |= {self.world.sell_price(i) for i in state.inventory
                         if self.world.items[i].get("sellable")}
             allowed |= {int(n) for n in re.findall(r"\d+", known)}
-            if any(int(n) not in allowed for n in re.findall(r"(\d+)\s*coins?", lowered)):
+            if any(price not in allowed for price in spoken_prices(lowered)):
                 return "quotes a price that does not exist"
             if re.search(r"for free|free of charge|on the house|\bit'?s yours\b", lowered):
                 return "offers something for free"

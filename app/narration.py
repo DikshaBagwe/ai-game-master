@@ -53,6 +53,13 @@ def shop_reply(engine: Engine, state: GameState) -> str:
     return f'{world.shop["name"]} beams. "Lovely to see you! {offer} No discounts, dear."'
 
 
+def haggle_reply(engine: Engine, state: GameState) -> str:
+    world = engine.world
+    wares = ", ".join(f"the {world.name_of(i)} for {p}" for i, p in state.stock.items())
+    prices = f" It's {wares}." if wares else ""
+    return f'{world.shop["name"]} shakes her head kindly. "My prices are fixed, dear.{prices}"'
+
+
 def template(engine: Engine, results: list[ActionResult], state: GameState) -> str:
     lines = []
     for result in results:
