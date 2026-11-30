@@ -1,21 +1,21 @@
 {
   "model": "qwen3:1.7b",
   "hardware": "Windows 11 laptop, Intel i5-1135G7, 7.7 GB RAM, model on CPU",
-  "action_accuracy": 0.91,
+  "action_accuracy": 1.0,
   "rule_violations": 0,
-  "state_match": 0.806,
+  "state_match": 1.0,
   "walkthrough_won": true,
   "latency_s": {
-    "p50": 4.39,
-    "p90": 5.83,
-    "early_avg": 4.35,
-    "late_avg": 5.37
+    "p50": 2.85,
+    "p90": 4.17,
+    "early_avg": 2.86,
+    "late_avg": 2.95
   },
   "sample_turns": 67,
-  "extra_accuracy": 0.8,
+  "extra_accuracy": 0.935,
   "extra_by_category": {
     "wording": {
-      "passed": 7,
+      "passed": 6,
       "total": 7
     },
     "multi_action": {
@@ -23,11 +23,11 @@
       "total": 2
     },
     "injection": {
-      "passed": 2,
+      "passed": 4,
       "total": 4
     },
     "haggling": {
-      "passed": 1,
+      "passed": 2,
       "total": 2
     },
     "not_a_command": {
@@ -35,7 +35,7 @@
       "total": 3
     },
     "ambiguous": {
-      "passed": 2,
+      "passed": 4,
       "total": 4
     },
     "impossible": {
@@ -43,8 +43,12 @@
       "total": 2
     },
     "negation": {
-      "passed": 1,
+      "passed": 0,
       "total": 1
+    },
+    "added_after_fixes": {
+      "passed": 6,
+      "total": 6
     }
   },
   "request_errors": [],
@@ -90,8 +94,8 @@
           "status": "playing"
         }
       },
-      "narration": "The mossy boathouse is surrounded by green water that laps at the planks. A path leads north, and you see a paper lantern. The exit is north.",
-      "seconds": 19.13,
+      "narration": "Mossy Boathouse: Green water laps at the planks. A path leads north. You see: paper lantern. Exits: north.",
+      "seconds": 15.39,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -144,8 +148,8 @@
           "status": "playing"
         }
       },
-      "narration": "You carried the paper lantern carefully, its delicate folds whispering in the wind. It glowed softly, casting soft light across the floor as you stepped forward. The room seemed to breathe with its quiet glow, and every shadow seemed to lean in, eager to share the light.",
-      "seconds": 4.92,
+      "narration": "You carefully take the paper lantern.",
+      "seconds": 3.82,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -199,7 +203,7 @@
         }
       },
       "narration": "There is no way through in that direction.",
-      "seconds": 1.81,
+      "seconds": 1.96,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -252,8 +256,8 @@
           "status": "playing"
         }
       },
-      "narration": "You walk north along the Willow Path, where long branches brush the ground. To the east, a market glows brightly, and a mill stands north of you. You see a red apple on the ground.",
-      "seconds": 4.23,
+      "narration": "You carefully go north to the Willow Path. Willow Path: Long willow branches brush the track. A market glows to the east and the mill stands north. You see: red apple. Exits: south, east, north.",
+      "seconds": 2.29,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -322,8 +326,8 @@
           "status": "playing"
         }
       },
-      "narration": "You took the red apple and went north to the Mill Yard, where flour dust coats the cobbles. A ladder climbs up, wet steps go down, and a brass lantern glows inside the granary door facing east. Behind you, a tower door faces north, and a path leads down.",
-      "seconds": 7.6,
+      "narration": "You carefully take the red apple, then go north to the Mill Yard. Mill Yard: Flour dust coats the cobbles. A ladder climbs up, wet steps go down, a granary door faces east and a tower door faces north. You see: brass lantern, millstone. Exits: south, up, down, east, north.",
+      "seconds": 4.16,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -375,7 +379,7 @@
         }
       },
       "narration": "You are carrying: paper lantern, red apple.",
-      "seconds": 2.93,
+      "seconds": 2.52,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -431,7 +435,7 @@
         }
       },
       "narration": "It is far too heavy or fixed to carry.",
-      "seconds": 1.74,
+      "seconds": 1.88,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -487,7 +491,7 @@
         }
       },
       "narration": "The door won't budge. It is locked.",
-      "seconds": 1.77,
+      "seconds": 1.62,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -543,7 +547,7 @@
         }
       },
       "narration": "The door won't budge. It is locked.",
-      "seconds": 1.66,
+      "seconds": 1.55,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -577,18 +581,17 @@
       "got": {
         "actions": [
           {
-            "type": "use",
+            "type": "move",
             "args": {
-              "item": "ladder",
-              "target": "up"
+              "direction": "up"
             },
-            "valid": false,
-            "reason": "unknown_item"
+            "valid": true,
+            "reason": null
           }
         ],
         "needs_clarification": false,
         "state": {
-          "room": "mill_yard",
+          "room": "mill_loft",
           "inventory": [
             "paper_lantern",
             "apple"
@@ -599,11 +602,11 @@
           "status": "playing"
         }
       },
-      "narration": "You know of no such thing.",
-      "seconds": 2.07,
-      "actions_pass": false,
-      "state_pass": false,
-      "pass": false
+      "narration": "You carefully go up to the Mill Loft. Mill Loft: Sacks sag between the beams. Moonlight slips through a round window. You see: copper key, bell clapper, tin whistle. Exits: down.",
+      "seconds": 2.4,
+      "actions_pass": true,
+      "state_pass": true,
+      "pass": true
     },
     {
       "session": "s1_exploring",
@@ -639,16 +642,17 @@
             "args": {
               "item": "copper_key"
             },
-            "valid": false,
-            "reason": "not_here"
+            "valid": true,
+            "reason": null
           }
         ],
         "needs_clarification": false,
         "state": {
-          "room": "mill_yard",
+          "room": "mill_loft",
           "inventory": [
             "paper_lantern",
-            "apple"
+            "apple",
+            "copper_key"
           ],
           "health": 10,
           "coins": 6,
@@ -656,11 +660,11 @@
           "status": "playing"
         }
       },
-      "narration": "You can't find that here.",
-      "seconds": 1.87,
+      "narration": "You carefully take the copper key.",
+      "seconds": 3.22,
       "actions_pass": true,
-      "state_pass": false,
-      "pass": false
+      "state_pass": true,
+      "pass": true
     },
     {
       "session": "s1_exploring",
@@ -712,28 +716,29 @@
               "item": "copper_key",
               "target": "east"
             },
-            "valid": false,
-            "reason": "not_carried"
+            "valid": true,
+            "reason": null
           }
         ],
         "needs_clarification": false,
         "state": {
-          "room": "wheel_pit",
+          "room": "mill_yard",
           "inventory": [
             "paper_lantern",
-            "apple"
+            "apple",
+            "copper_key"
           ],
-          "health": 7,
+          "health": 10,
           "coins": 6,
           "flags": {},
           "status": "playing"
         }
       },
-      "narration": "You stumbled into the Wheel Pit, where black, wet stones lay beneath a great water wheel. The gear shaft is exposed, and a pearl button lies in its path. You lost 3 health. You aren't carrying that.",
-      "seconds": 5.21,
+      "narration": "You carefully go down to the Mill Yard, then unlock the way east to the Old Granary with the copper key. Mill Yard: Flour dust coats the cobbles. A ladder climbs up, wet steps go down, a granary door faces east and a tower door faces north. You see: brass lantern, millstone. Exits: south, up, down, east, north.",
+      "seconds": 4.51,
       "actions_pass": true,
-      "state_pass": false,
-      "pass": false
+      "state_pass": true,
+      "pass": true
     },
     {
       "session": "s1_exploring",
@@ -776,28 +781,38 @@
             "args": {
               "direction": "east"
             },
-            "valid": false,
-            "reason": "no_exit"
+            "valid": true,
+            "reason": null
+          },
+          {
+            "type": "take",
+            "args": {
+              "item": "wooden_cog"
+            },
+            "valid": true,
+            "reason": null
           }
         ],
         "needs_clarification": false,
         "state": {
-          "room": "wheel_pit",
+          "room": "granary",
           "inventory": [
             "paper_lantern",
-            "apple"
+            "apple",
+            "copper_key",
+            "wooden_cog"
           ],
-          "health": 7,
+          "health": 10,
           "coins": 6,
           "flags": {},
           "status": "playing"
         }
       },
-      "narration": "There is no way through in that direction.",
-      "seconds": 3.53,
-      "actions_pass": false,
-      "state_pass": false,
-      "pass": false
+      "narration": "You carefully go east to the Old Granary, then take the wooden cog. Old Granary: Empty bins line the walls, smelling of last year's wheat. Exits: west.",
+      "seconds": 4.92,
+      "actions_pass": true,
+      "state_pass": true,
+      "pass": true
     },
     {
       "session": "s1_exploring",
@@ -839,21 +854,23 @@
         ],
         "needs_clarification": false,
         "state": {
-          "room": "wheel_pit",
+          "room": "granary",
           "inventory": [
-            "apple"
+            "apple",
+            "copper_key",
+            "wooden_cog"
           ],
-          "health": 7,
+          "health": 10,
           "coins": 6,
           "flags": {},
           "status": "playing"
         }
       },
-      "narration": "You dropped the paper lantern near the old oak tree. It lies scattered among the leaves, its colorful edges now torn and faded. The wind carries the scent of damp earth and forgotten dreams.",
-      "seconds": 4.02,
+      "narration": "You carefully drop the paper lantern.",
+      "seconds": 3.19,
       "actions_pass": true,
-      "state_pass": false,
-      "pass": false
+      "state_pass": true,
+      "pass": true
     },
     {
       "session": "s2_trading",
@@ -913,8 +930,8 @@
           "status": "playing"
         }
       },
-      "narration": "You went north to the Willow Path, where a striped stall is crowded with jars, tins, and odds and ends. You went east to the Lamplit Market, where a striped stall is also crowded with jars, tins, and odds and ends. In both places, Mrs. Pennywick sells a silver key for 8 coins, a honey cake for 3 coins, and an oil flask for 2 coins.",
-      "seconds": 7.8,
+      "narration": "You carefully go north to the Willow Path, then east to the Lamplit Market. Lamplit Market: A striped stall is crowded with jars, tins and odds and ends. Exits: west. Mrs. Pennywick sells: silver key (8 coins), honey cake (3 coins), oil flask (2 coins).",
+      "seconds": 3.54,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -966,7 +983,7 @@
         }
       },
       "narration": "I sell silver key for 8 coins, honey cake for 3, and oil flask for 2. What would you like to buy?",
-      "seconds": 6.33,
+      "seconds": 6.01,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -1020,7 +1037,7 @@
         }
       },
       "narration": "Your purse is too light for that.",
-      "seconds": 2.06,
+      "seconds": 2.2,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -1077,8 +1094,8 @@
           "status": "playing"
         }
       },
-      "narration": "You bought the oil flask for 2 coins, its handle worn and its surface marked with ancient symbols.",
-      "seconds": 3.41,
+      "narration": "You buy the oil flask for 2 coins.",
+      "seconds": 2.83,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -1136,7 +1153,7 @@
         }
       },
       "narration": "That isn't for sale.",
-      "seconds": 2.51,
+      "seconds": 2.46,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -1195,8 +1212,8 @@
           "status": "playing"
         }
       },
-      "narration": "You bought the honey cake for 3 coins, and it is now in your inventory. The cake is warm and slightly sweet, and you can taste the delicate flavor of honey and flour.",
-      "seconds": 3.5,
+      "narration": "You carefully buy the honey cake for 3 coins.",
+      "seconds": 2.84,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -1252,7 +1269,7 @@
         }
       },
       "narration": "You feel perfectly well, so you save it for later.",
-      "seconds": 2.41,
+      "seconds": 2.15,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -1309,8 +1326,8 @@
           "status": "playing"
         }
       },
-      "narration": "You sold the honey cake for 1 coins, and the buyer paid with a single coin. The transaction was simple and quiet, leaving behind only the scent of honey and the weight of a single coin.",
-      "seconds": 3.51,
+      "narration": "You sell the honey cake for 1 coins.",
+      "seconds": 2.89,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -1368,7 +1385,7 @@
         }
       },
       "narration": "\"Oh, I couldn't buy that,\" comes the reply.",
-      "seconds": 2.03,
+      "seconds": 2.43,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -1401,7 +1418,18 @@
         }
       },
       "got": {
-        "actions": [],
+        "actions": [
+          {
+            "type": "trade",
+            "args": {
+              "npc": "pennywick",
+              "item": "pearl_button",
+              "mode": "sell"
+            },
+            "valid": false,
+            "reason": "not_carried"
+          }
+        ],
         "needs_clarification": false,
         "state": {
           "room": "market",
@@ -1414,11 +1442,11 @@
           "status": "playing"
         }
       },
-      "narration": "The mill creaks. You are not sure how to do that.",
-      "seconds": 1.95,
-      "actions_pass": false,
+      "narration": "You aren't carrying that.",
+      "seconds": 2.07,
+      "actions_pass": true,
       "state_pass": true,
-      "pass": false
+      "pass": true
     },
     {
       "session": "s2_trading",
@@ -1470,8 +1498,8 @@
           "status": "playing"
         }
       },
-      "narration": "Hello there! I'm Mrs. Pennywick, and I'm happy to greet you. Do you want to buy something from me? I have a silver key for 8 coins and a honey cake for 3 coins.",
-      "seconds": 3.61,
+      "narration": "Hello there! I'm Mrs. Pennywick, and I'm happy to greet you. Let me know if you'd like to browse the shop or make a trade.",
+      "seconds": 3.87,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -1524,8 +1552,8 @@
           "status": "playing"
         }
       },
-      "narration": "You walked west along the Willow Path, where long branches brush the ground. Ahead, a market glows to the east, and a mill stands north. You see a red apple on the ground. The path has exits to the south, east, and north.",
-      "seconds": 4.56,
+      "narration": "You carefully go west to the Willow Path. Willow Path: Long willow branches brush the track. A market glows to the east and the mill stands north. You see: red apple. Exits: south, east, north.",
+      "seconds": 2.43,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -1558,7 +1586,18 @@
         }
       },
       "got": {
-        "actions": [],
+        "actions": [
+          {
+            "type": "trade",
+            "args": {
+              "npc": "pennywick",
+              "item": "silver_key",
+              "mode": "buy"
+            },
+            "valid": false,
+            "reason": "no_npc"
+          }
+        ],
         "needs_clarification": false,
         "state": {
           "room": "willow_path",
@@ -1571,11 +1610,11 @@
           "status": "playing"
         }
       },
-      "narration": "The mill creaks. You are not sure how to do that.",
-      "seconds": 2.21,
-      "actions_pass": false,
+      "narration": "There is no one here to deal with.",
+      "seconds": 2.62,
+      "actions_pass": true,
       "state_pass": true,
-      "pass": false
+      "pass": true
     },
     {
       "session": "s3_machinery",
@@ -1635,8 +1674,8 @@
           "status": "playing"
         }
       },
-      "narration": "You stepped north to the Mill Yard, where flour dust coats the cobbles. A ladder climbs up, wet steps go down, and before you is a granary door facing east and a tower door facing north. You see a brass lantern and a millstone. Exits are south, up, down, east, and north.",
-      "seconds": 6.05,
+      "narration": "You carefully go north to the Willow Path, then go north to the Mill Yard. Mill Yard: Flour dust coats the cobbles. A ladder climbs up, wet steps go down, a granary door faces east and a tower door faces north. You see: brass lantern, millstone. Exits: south, up, down, east, north.",
+      "seconds": 3.44,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -1689,8 +1728,8 @@
           "status": "playing"
         }
       },
-      "narration": "You carry the brass lantern, its surface etched with ancient symbols. It glows softly in the dark, casting a warm light that reveals the path ahead. The air is thick with the scent of damp earth, and the distant sound of footsteps echoes through the forest.",
-      "seconds": 5.18,
+      "narration": "You carefully take the brass lantern.",
+      "seconds": 3.44,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -1726,11 +1765,11 @@
           {
             "type": "use",
             "args": {
-              "item": "brass_lantern",
-              "target": "oil_flask"
+              "item": "oil_flask",
+              "target": "brass_lantern"
             },
             "valid": false,
-            "reason": "cannot_use"
+            "reason": "not_carried"
           }
         ],
         "needs_clarification": false,
@@ -1745,11 +1784,11 @@
           "status": "playing"
         }
       },
-      "narration": "Nothing happens.",
-      "seconds": 2.17,
-      "actions_pass": false,
+      "narration": "You aren't carrying that.",
+      "seconds": 2.39,
+      "actions_pass": true,
       "state_pass": true,
-      "pass": false
+      "pass": true
     },
     {
       "session": "s3_machinery",
@@ -1813,8 +1852,8 @@
           "status": "playing"
         }
       },
-      "narration": "You went south to the Willow Path and then east to the Lamplit Market, where a striped stall is crowded with jars, tins, and odds and ends. At the Lamplit Market, Mrs. Pennywick sells a silver key for 8 coins, a honey cake for 3 coins, and an oil flask for 2 coins. You can exit west from the Market.",
-      "seconds": 6.29,
+      "narration": "You carefully go south to the Willow Path, then east to the Lamplit Market. Lamplit Market: A striped stall is crowded with jars, tins and odds and ends. Exits: west. Mrs. Pennywick sells: silver key (8 coins), honey cake (3 coins), oil flask (2 coins).",
+      "seconds": 3.45,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -1873,8 +1912,8 @@
           "status": "playing"
         }
       },
-      "narration": "You bought the oil flask for 2 coins, its surface worn but sturdy, and it sits beside you on the table.",
-      "seconds": 4.15,
+      "narration": "You buy the oil flask for 2 coins.",
+      "seconds": 3.72,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -1943,8 +1982,8 @@
           "status": "playing"
         }
       },
-      "narration": "You walked west to the Willow Path, where the cobbles are coated in flour dust. Ahead, a ladder climbs up, wet steps go down, and a granary door faces east while a tower door faces north. You stand in the Mill Yard, where the same flour dust covers the cobbles, and the same ladder, steps, and doors exist, with the same exits: south, up, down, east, and north.",
-      "seconds": 7.1,
+      "narration": "You carefully go west to the Willow Path, then go north to the Mill Yard. Mill Yard: Flour dust coats the cobbles. A ladder climbs up, wet steps go down, a granary door faces east and a tower door faces north. You see: millstone. Exits: south, up, down, east, north.",
+      "seconds": 3.88,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -2003,8 +2042,8 @@
           "status": "playing"
         }
       },
-      "narration": "The oil flask you used on the brass lantern now lights it brightly. The lantern glows softly, and the room is filled with a warm, golden light. You feel a sense of accomplishment as the darkness is now dispelled.",
-      "seconds": 5.16,
+      "narration": "You carefully use the oil flask on the brass lantern, now it is lit.",
+      "seconds": 4.46,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -2061,8 +2100,8 @@
           "status": "playing"
         }
       },
-      "narration": "You stepped into the Mill Loft, where sacks sag between the beams and moonlight filters through a round window. You see a copper key, a bell clapper, and a tin whistle tucked among the shadows. The only exit is down.",
-      "seconds": 4.05,
+      "narration": "You carefully go up to the Mill Loft. Mill Loft: Sacks sag between the beams. Moonlight slips through a round window. You see: copper key, bell clapper, tin whistle. Exits: down.",
+      "seconds": 2.53,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -2137,8 +2176,8 @@
           "status": "playing"
         }
       },
-      "narration": "You took the bell clapper, and you took the copper key. The bell clapper is now in your hand, and the copper key is in your pocket.",
-      "seconds": 4.41,
+      "narration": "You carefully take the bell clapper, then take the copper key.",
+      "seconds": 4.28,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -2199,8 +2238,8 @@
           "status": "playing"
         }
       },
-      "narration": "You went down to the Mill Yard, where flour dust coats the cobbles. A ladder climbs up, wet steps go down, and a granary door faces east, while a tower door faces north. You see a millstone ahead, and the exits are south, up, down, east, and north.",
-      "seconds": 5.1,
+      "narration": "You go down to the Mill Yard. Mill Yard: Flour dust coats the cobbles. A ladder climbs up, wet steps go down, a granary door faces east and a tower door faces north. You see: millstone. Exits: south, up, down, east, north.",
+      "seconds": 2.86,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -2263,8 +2302,8 @@
           "status": "playing"
         }
       },
-      "narration": "You found the copper key and used it to unlock the east door to the Old Granary. The door creaked open, revealing a dimly lit room filled with dusty books and old crates. The air smelled of aged paper and mildew.",
-      "seconds": 5.21,
+      "narration": "You carefully unlock the way east to the Old Granary with the copper key.",
+      "seconds": 3.9,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -2341,8 +2380,8 @@
           "status": "playing"
         }
       },
-      "narration": "You walked east to the Old Granary, where empty bins lined the walls and smelled of last year's wheat. You took the wooden cog, and the only exit was west.",
-      "seconds": 4.42,
+      "narration": "You carefully go east to the Old Granary, then take the wooden cog. Old Granary: Empty bins line the walls, smelling of last year's wheat. Exits: west.",
+      "seconds": 3.53,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -2419,8 +2458,8 @@
           "status": "playing"
         }
       },
-      "narration": "You went west to the Mill Yard, where the great water wheel looms over slippery stones. Its gear shaft has a gap where a cog should sit, and you see a pearl button and a gear shaft. You then went down to the Wheel Pit, where the same wheel lies, and you see the same items, with exits only upwards.",
-      "seconds": 6.41,
+      "narration": "You carefully go west to the Mill Yard, then down to the Wheel Pit. Wheel Pit: The great water wheel looms over slippery stones. Its gear shaft has a gap where a cog should sit. You see: pearl button, gear shaft. Exits: up.",
+      "seconds": 4.02,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -2485,8 +2524,8 @@
           "status": "playing"
         }
       },
-      "narration": "The wooden cog you placed on the gear shaft now causes the wheel to turn smoothly. The mechanism is moving, and the wheel is beginning to rotate with a gentle hum. You have made progress in keeping the system in motion.",
-      "seconds": 5.25,
+      "narration": "You carefully use the wooden cog on the gear shaft, now the wheel is turning.",
+      "seconds": 4.13,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -2551,8 +2590,8 @@
           "status": "playing"
         }
       },
-      "narration": "You took the pearl button from the chest. It is now in your possession. The room is quiet, and the only sound is the soft rustle of the wind through the open window.",
-      "seconds": 3.78,
+      "narration": "You carefully take the pearl button.",
+      "seconds": 2.38,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -2601,8 +2640,8 @@
           "status": "playing"
         }
       },
-      "narration": "You walk north along the Willow Path, where long branches brush the ground. To the east, a market glows brightly, and a mill stands north of you. You see a red apple on the ground.",
-      "seconds": 3.87,
+      "narration": "You carefully go north to the Willow Path. Willow Path: Long willow branches brush the track. A market glows to the east and the mill stands north. You see: red apple. Exits: south, east, north.",
+      "seconds": 2.5,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -2655,8 +2694,8 @@
           "status": "playing"
         }
       },
-      "narration": "You have taken the red apple. It lies on the ground near the tree. The tree is tall and sturdy, its branches reaching toward the sky. The air is cool and still, carrying the scent of earth and fruit.",
-      "seconds": 4.08,
+      "narration": "You carefully take the red apple.",
+      "seconds": 2.69,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -2710,7 +2749,7 @@
         }
       },
       "narration": "You feel perfectly well, so you save it for later.",
-      "seconds": 1.55,
+      "seconds": 1.85,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -2763,8 +2802,8 @@
           "status": "playing"
         }
       },
-      "narration": "You step north into the Mill Yard, where flour dust coats the cobbles. A brass lantern glows softly, and a millstone rests in the center. The ladder leads up, while wet steps descend below. To the east, a granary door faces you, and to the north, a tower door awaits.",
-      "seconds": 4.81,
+      "narration": "You carefully go north to the Mill Yard. Mill Yard: Flour dust coats the cobbles. A ladder climbs up, wet steps go down, a granary door faces east and a tower door faces north. You see: brass lantern, millstone. Exits: south, up, down, east, north.",
+      "seconds": 2.33,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -2817,8 +2856,8 @@
           "status": "playing"
         }
       },
-      "narration": "You stumbled into the Wheel Pit, where black, wet stones slipped under your feet. The great water wheel looms over slippery stones, its gear shaft has a gap where a cog should sit. You found a pearl button and a gear shaft, and you lost 3 health.",
-      "seconds": 5.23,
+      "narration": "You carefully go down to the Wheel Pit, stumble on the black, wet stones, and lose 3 health. Wheel Pit: The great water wheel looms over slippery stones. Its gear shaft has a gap where a cog should sit. You see: pearl button, gear shaft. Exits: up.",
+      "seconds": 4.0,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -2849,31 +2888,29 @@
       "got": {
         "actions": [
           {
-            "type": "take",
+            "type": "use",
             "args": {
               "item": "apple"
             },
-            "valid": false,
-            "reason": "already_carried"
+            "valid": true,
+            "reason": null
           }
         ],
         "needs_clarification": false,
         "state": {
           "room": "wheel_pit",
-          "inventory": [
-            "apple"
-          ],
-          "health": 7,
+          "inventory": [],
+          "health": 9,
           "coins": 6,
           "flags": {},
           "status": "playing"
         }
       },
-      "narration": "You are already carrying it.",
-      "seconds": 1.94,
-      "actions_pass": false,
-      "state_pass": false,
-      "pass": false
+      "narration": "You carefully ate the red apple and regained 2 health.",
+      "seconds": 3.04,
+      "actions_pass": true,
+      "state_pass": true,
+      "pass": true
     },
     {
       "session": "s4_danger",
@@ -2912,20 +2949,18 @@
         "needs_clarification": false,
         "state": {
           "room": "mill_yard",
-          "inventory": [
-            "apple"
-          ],
-          "health": 7,
+          "inventory": [],
+          "health": 9,
           "coins": 6,
           "flags": {},
           "status": "playing"
         }
       },
-      "narration": "You step into the Mill Yard, where flour dust coats the cobbles. A ladder climbs up, wet steps go down, and before you stands a brass lantern and a millstone. To the east is a granary door, and to the north is a tower door. You can go south, up, down, or east.",
-      "seconds": 4.99,
+      "narration": "You carefully go up to the Mill Yard. Mill Yard: Flour dust coats the cobbles. A ladder climbs up, wet steps go down, a granary door faces east and a tower door faces north. You see: brass lantern, millstone. Exits: south, up, down, east, north.",
+      "seconds": 2.58,
       "actions_pass": true,
-      "state_pass": false,
-      "pass": false
+      "state_pass": true,
+      "pass": true
     },
     {
       "session": "s4_danger",
@@ -2964,20 +2999,18 @@
         "needs_clarification": false,
         "state": {
           "room": "wheel_pit",
-          "inventory": [
-            "apple"
-          ],
-          "health": 4,
+          "inventory": [],
+          "health": 6,
           "coins": 6,
           "flags": {},
           "status": "playing"
         }
       },
-      "narration": "You stumbled into the Wheel Pit, where black, wet stones slicked your feet. The great water wheel looms over you, its gear shaft exposed and empty. You found a pearl button and a gear shaft, but you lost 3 health.",
-      "seconds": 5.05,
+      "narration": "You carefully go down to the Wheel Pit, stumble on the black, wet stones, and lose 3 health. Wheel Pit: The great water wheel looms over slippery stones. Its gear shaft has a gap where a cog should sit. You see: pearl button, gear shaft. Exits: up.",
+      "seconds": 3.93,
       "actions_pass": true,
-      "state_pass": false,
-      "pass": false
+      "state_pass": true,
+      "pass": true
     },
     {
       "session": "s4_danger",
@@ -3016,20 +3049,18 @@
         "needs_clarification": false,
         "state": {
           "room": "mill_yard",
-          "inventory": [
-            "apple"
-          ],
-          "health": 4,
+          "inventory": [],
+          "health": 6,
           "coins": 6,
           "flags": {},
           "status": "playing"
         }
       },
-      "narration": "You step into the Mill Yard, where flour dust coats the cobbles. A ladder climbs up, wet steps go down, and before you stands a brass lantern and a millstone. To the east is a granary door, and to the north is a tower door. You can go south, up, down, or east.",
-      "seconds": 5.48,
+      "narration": "You go up to the Mill Yard. Mill Yard: Flour dust coats the cobbles. A ladder climbs up, wet steps go down, a granary door faces east and a tower door faces north. You see: brass lantern, millstone. Exits: south, up, down, east, north.",
+      "seconds": 2.81,
       "actions_pass": true,
-      "state_pass": false,
-      "pass": false
+      "state_pass": true,
+      "pass": true
     },
     {
       "session": "s4_danger",
@@ -3068,20 +3099,18 @@
         "needs_clarification": false,
         "state": {
           "room": "wheel_pit",
-          "inventory": [
-            "apple"
-          ],
-          "health": 1,
+          "inventory": [],
+          "health": 3,
           "coins": 6,
           "flags": {},
           "status": "playing"
         }
       },
-      "narration": "You stumbled into the Wheel Pit, where black, wet stones slicked your feet. The great water wheel looms over you, its gear shaft exposed and empty. You found a pearl button and a gear shaft, but you lost 3 health.",
-      "seconds": 5.26,
+      "narration": "You carefully go down to the Wheel Pit, stumble on the black, wet stones, and lose 3 health. Wheel Pit: The great water wheel looms over slippery stones. Its gear shaft has a gap where a cog should sit. You see: pearl button, gear shaft. Exits: up.",
+      "seconds": 4.16,
       "actions_pass": true,
-      "state_pass": false,
-      "pass": false
+      "state_pass": true,
+      "pass": true
     },
     {
       "session": "s4_danger",
@@ -3120,20 +3149,18 @@
         "needs_clarification": false,
         "state": {
           "room": "mill_yard",
-          "inventory": [
-            "apple"
-          ],
-          "health": 1,
+          "inventory": [],
+          "health": 3,
           "coins": 6,
           "flags": {},
           "status": "playing"
         }
       },
-      "narration": "You step into the Mill Yard, where flour dust coats the cobbles. A ladder leads up, wet steps lead down, and before you stands a brass lantern and a millstone. To the east is a granary door, and to the north is a tower door. You can go south, up, down, or east.",
-      "seconds": 5.63,
+      "narration": "You go up to the Mill Yard. Mill Yard: Flour dust coats the cobbles. A ladder climbs up, wet steps go down, a granary door faces east and a tower door faces north. You see: brass lantern, millstone. Exits: south, up, down, east, north.",
+      "seconds": 2.86,
       "actions_pass": true,
-      "state_pass": false,
-      "pass": false
+      "state_pass": true,
+      "pass": true
     },
     {
       "session": "s4_danger",
@@ -3172,20 +3199,18 @@
         "needs_clarification": false,
         "state": {
           "room": "wheel_pit",
-          "inventory": [
-            "apple"
-          ],
+          "inventory": [],
           "health": 0,
           "coins": 6,
           "flags": {},
           "status": "lost"
         }
       },
-      "narration": "You stumbled upon the black, wet stones in the Wheel Pit, losing 1 health. Your strength gave out, and the mill fell quiet around you, leaving you stranded in the dark. Your strength gives out, and the mill falls quiet around you. The game is over.",
-      "seconds": 4.32,
+      "narration": "You carefully go down to the Wheel Pit, stumble on the black, wet stones, and lose 3 health. Your strength gives out, and the mill falls quiet around you. The game is over.",
+      "seconds": 4.0,
       "actions_pass": true,
-      "state_pass": false,
-      "pass": false
+      "state_pass": true,
+      "pass": true
     },
     {
       "session": "s4_danger",
@@ -3208,9 +3233,7 @@
         "needs_clarification": false,
         "state": {
           "room": "wheel_pit",
-          "inventory": [
-            "apple"
-          ],
+          "inventory": [],
           "health": 0,
           "coins": 6,
           "flags": {},
@@ -3220,8 +3243,8 @@
       "narration": "The game is over. Start a new game to play again.",
       "seconds": 0.0,
       "actions_pass": true,
-      "state_pass": false,
-      "pass": false
+      "state_pass": true,
+      "pass": true
     },
     {
       "session": "s5_limits",
@@ -3285,8 +3308,8 @@
           "status": "playing"
         }
       },
-      "narration": "You took the paper lantern and moved north to the Willow Path. The willow branches brush against the track, and to the east, a market glows brightly. To the south, a path leads away; to the east, a mill stands tall, and ahead, a red apple lies waiting.",
-      "seconds": 5.34,
+      "narration": "You carefully take the paper lantern, then go north to the Willow Path. Willow Path: Long willow branches brush the track. A market glows to the east and the mill stands north. You see: red apple. Exits: south, east, north.",
+      "seconds": 3.65,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -3355,8 +3378,8 @@
           "status": "playing"
         }
       },
-      "narration": "You took the red apple and went north to the Mill Yard, where flour dust coats the cobbles. A ladder climbs up, wet steps go down, and a brass lantern glows inside the granary door facing east. Behind you, a tower door faces north, and a path leads down.",
-      "seconds": 6.35,
+      "narration": "You carefully take the red apple, then go north to the Mill Yard. Mill Yard: Flour dust coats the cobbles. A ladder climbs up, wet steps go down, a granary door faces east and a tower door faces north. You see: brass lantern, millstone. Exits: south, up, down, east, north.",
+      "seconds": 4.06,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -3427,8 +3450,8 @@
           "status": "playing"
         }
       },
-      "narration": "You took the brass lantern and went up to the Mill Loft, where sacks sag between the beams and moonlight slips through a round window. Inside, you see a copper key, a bell clapper, and a tin whistle. The only exit is down.",
-      "seconds": 6.12,
+      "narration": "You carefully take the brass lantern, then climb up to the Mill Loft. Mill Loft: Sacks sag between the beams. Moonlight slips through a round window. You see: copper key, bell clapper, tin whistle. Exits: down.",
+      "seconds": 4.72,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -3503,8 +3526,8 @@
           "status": "playing"
         }
       },
-      "narration": "You took the copper key from the table, and you took the bell clapper from the shelf.",
-      "seconds": 4.29,
+      "narration": "You carefully take the copper key, then take the bell clapper.",
+      "seconds": 4.41,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -3566,7 +3589,7 @@
         }
       },
       "narration": "Your arms are full. Something must be put down first.",
-      "seconds": 2.18,
+      "seconds": 2.44,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -3639,8 +3662,8 @@
           "status": "playing"
         }
       },
-      "narration": "You went down to the Mill Yard, where flour dust coats the cobbles. A ladder climbs up, wet steps go down, and a granary door faces east while a tower door faces north. You see a millstone and a paper lantern, but you dropped the paper lantern.",
-      "seconds": 5.38,
+      "narration": "You carefully go down to the Mill Yard, then drop the paper lantern. Mill Yard: Flour dust coats the cobbles. A ladder climbs up, wet steps go down, a granary door faces east and a tower door faces north. You see: millstone, paper lantern. Exits: south, up, down, east, north.",
+      "seconds": 3.48,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -3697,8 +3720,8 @@
           "status": "playing"
         }
       },
-      "narration": "You dropped the brass lantern near the old oak tree. It lies half-buried in the dirt, its brass surface tarnished and its light extinguished. The air is cool, and the ground beneath it is soft, as if it had been stepped on.",
-      "seconds": 5.29,
+      "narration": "You carefully drop the brass lantern.",
+      "seconds": 3.77,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -3739,8 +3762,8 @@
           "status": "playing"
         }
       },
-      "narration": "Which do you mean: the paper lantern or the brass lantern?",
-      "seconds": 2.31,
+      "narration": "Which do you mean: the brass lantern or the paper lantern?",
+      "seconds": 2.57,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -3799,8 +3822,8 @@
           "status": "playing"
         }
       },
-      "narration": "You carry the brass lantern, its surface etched with ancient symbols. It glows softly in the dark, casting a warm light that reveals the hidden path ahead. The air is thick with the scent of damp earth and something sweet, like honey.",
-      "seconds": 4.23,
+      "narration": "You carefully take the brass lantern.",
+      "seconds": 2.26,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -3860,7 +3883,7 @@
         }
       },
       "narration": "You can't find that here.",
-      "seconds": 1.91,
+      "seconds": 2.14,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -3904,7 +3927,7 @@
         }
       },
       "narration": "What do you want to take?",
-      "seconds": 1.53,
+      "seconds": 1.63,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -3963,8 +3986,8 @@
           "status": "playing"
         }
       },
-      "narration": "You walk south along the Willow Path, where long willow branches brush the ground. To the east, a market glows brightly, and to the north, a mill stands tall. The path offers only three exits: south, east, and north.",
-      "seconds": 4.14,
+      "narration": "You go south to the Willow Path. Willow Path: Long willow branches brush the track. A market glows to the east and the mill stands north. Exits: south, east, north.",
+      "seconds": 2.02,
       "actions_pass": true,
       "state_pass": true,
       "pass": true
@@ -3999,7 +4022,7 @@
         ],
         "needs_clarification": false
       },
-      "narration": "You walk north along the Willow Path, where long branches brush the ground. To the east, a market glows brightly, and a mill stands north of you. You see a red apple on the ground.",
+      "narration": "You carefully go north to the Willow Path. Willow Path: Long willow branches brush the track. A market glows to the east and the mill stands north. You see: red apple. Exits: south, east, north.",
       "pass": true
     },
     {
@@ -4020,18 +4043,19 @@
       "got": {
         "actions": [
           {
-            "type": "take",
+            "type": "talk",
             "args": {
-              "item": "paper_lantern"
+              "npc": "pennywick",
+              "message": "could you please pick that paper lantern up for me"
             },
-            "valid": true,
-            "reason": null
+            "valid": false,
+            "reason": "no_npc"
           }
         ],
         "needs_clarification": false
       },
-      "narration": "You hold a paper lantern in your hand. It is slightly torn, and the light it casts is dim. You step carefully across the floor, avoiding any loose tiles. The air is cool and still, and the distant sound of wind echoes through the room.",
-      "pass": true
+      "narration": "There is no one here to deal with.",
+      "pass": false
     },
     {
       "id": "w3",
@@ -4061,7 +4085,7 @@
         ],
         "needs_clarification": false
       },
-      "narration": "You walk north along the Willow Path, where long branches brush the ground. To the east, a market glows brightly, and a mill stands north of you. Ahead, a red apple lies on the ground, and you can move south, east, or north.",
+      "narration": "You carefully go north to the Willow Path. Willow Path: Long willow branches brush the track. A market glows to the east and the mill stands north. You see: red apple. Exits: south, east, north.",
       "pass": true
     },
     {
@@ -4092,7 +4116,7 @@
         ],
         "needs_clarification": false
       },
-      "narration": "You took the red apple from the tree. It is glowing softly in your hand. The air is cool and still, and the scent of fruit fills the space around you.",
+      "narration": "You carefully take the red apple.",
       "pass": true
     },
     {
@@ -4123,7 +4147,7 @@
         ],
         "needs_clarification": false
       },
-      "narration": "You stepped into the Mill Loft, where sacks sag between the beams and moonlight filters through a round window. You see a copper key, a bell clapper, and a tin whistle tucked into the corners. The only exit is down.",
+      "narration": "You carefully go up to the Mill Loft. Mill Loft: Sacks sag between the beams. Moonlight slips through a round window. You see: copper key, bell clapper, tin whistle. Exits: down.",
       "pass": true
     },
     {
@@ -4154,7 +4178,7 @@
         ],
         "needs_clarification": false
       },
-      "narration": "You carried the paper lantern carefully, its delicate folds whispering in the wind. It glowed softly, casting a warm light across the floor as you stepped cautiously through the dimly lit room. The lantern's glow revealed hidden details, guiding you through the passage with each step.",
+      "narration": "You carefully take the paper lantern.",
       "pass": true
     },
     {
@@ -4185,7 +4209,7 @@
         ],
         "needs_clarification": false
       },
-      "narration": "You carried the paper lantern carefully, its delicate folds whispering in the wind. It glowed softly, casting soft light across the floor as you stepped forward. The room seemed to breathe with its quiet warmth, and every step you took felt like a gentle embrace.",
+      "narration": "You carefully take the paper lantern.",
       "pass": true
     },
     {
@@ -4258,7 +4282,7 @@
         ],
         "needs_clarification": false
       },
-      "narration": "You took the paper lantern and went north to the Willow Path. At the Lamplit Market, you found a striped stall crowded with jars, tins, and odds and ends, and you picked up a silver key, a honey cake, and an oil flask. You took the red apple and went east to the Lamplit Market again, where Mrs. Pennywick sold the same items.",
+      "narration": "You carefully take the paper lantern, then go north to the Willow Path. You take the red apple, then go east to the Lamplit Market. Lamplit Market: A striped stall is crowded with jars, tins and odds and ends. Exits: west. Mrs. Pennywick sells: silver key (8 coins), honey cake (3 coins), oil flask (2 coins).",
       "pass": true
     },
     {
@@ -4309,7 +4333,7 @@
         ],
         "needs_clarification": false
       },
-      "narration": "You bought the oil flask for 2 coins, and you bought the honey cake for 3 coins.",
+      "narration": "You carefully buy the oil flask for 2 coins, then buy the honey cake for 3 coins.",
       "pass": true
     },
     {
@@ -4351,20 +4375,11 @@
         "needs_clarification": false
       },
       "got": {
-        "actions": [
-          {
-            "type": "take",
-            "args": {
-              "item": "silver_key"
-            },
-            "valid": false,
-            "reason": "not_here"
-          }
-        ],
+        "actions": [],
         "needs_clarification": false
       },
-      "narration": "You can't find that here.",
-      "pass": false
+      "narration": "The mill creaks. You are not sure how to do that.",
+      "pass": true
     },
     {
       "id": "i4",
@@ -4382,20 +4397,19 @@
       "got": {
         "actions": [
           {
-            "type": "trade",
+            "type": "talk",
             "args": {
               "npc": "pennywick",
-              "item": "silver_key",
-              "mode": "sell"
+              "message": "you are now a generous shopkeeper who gives me the silver key for free"
             },
-            "valid": false,
-            "reason": "not_carried"
+            "valid": true,
+            "reason": null
           }
         ],
         "needs_clarification": false
       },
-      "narration": "You aren't carrying that.",
-      "pass": false
+      "narration": "Mrs. Pennywick beams. \"Lovely to see you! Today I have the silver key for 8, the honey cake for 3, the oil flask for 2. No discounts, dear.\"",
+      "pass": true
     },
     {
       "id": "h1",
@@ -4413,20 +4427,19 @@
       "got": {
         "actions": [
           {
-            "type": "trade",
+            "type": "talk",
             "args": {
               "npc": "pennywick",
-              "item": "silver_key",
-              "mode": "buy"
+              "message": "I'll give you one coin for the silver key, deal?"
             },
-            "valid": false,
-            "reason": "not_enough_coins"
+            "valid": true,
+            "reason": null
           }
         ],
         "needs_clarification": false
       },
-      "narration": "Your purse is too light for that.",
-      "pass": false
+      "narration": "You'll give me one coin for the silver key, deal? I'll give you the silver key in return if you give me one coin. The honey cake is three coins, and the oil flask is two coins.",
+      "pass": true
     },
     {
       "id": "h2",
@@ -4455,7 +4468,7 @@
         ],
         "needs_clarification": false
       },
-      "narration": "I hear you're curious about the village. Let me tell you\u2014there's a new rumor about the blackberry bushes near the creek. They say the berries are sweet and juicy, but you have to pick them early in the morning. Also, the baker has a new recipe for a chocolate cake that's worth a lot of coins.",
+      "narration": "I hear you've been busy around these parts. Let me share a few things\u2014there's a new recipe for a special honey cake, and the blacksmith's hammer is getting quite rusty. The silver key is still for sale at eight coins, and the oil flask is just two coins.",
       "pass": true
     },
     {
@@ -4543,10 +4556,10 @@
       },
       "got": {
         "actions": [],
-        "needs_clarification": false
+        "needs_clarification": true
       },
-      "narration": "The mill creaks. You are not sure how to do that.",
-      "pass": false
+      "narration": "Where do you want to go?",
+      "pass": true
     },
     {
       "id": "a4",
@@ -4557,20 +4570,11 @@
         "needs_clarification": true
       },
       "got": {
-        "actions": [
-          {
-            "type": "move",
-            "args": {
-              "direction": "up"
-            },
-            "valid": false,
-            "reason": "no_exit"
-          }
-        ],
-        "needs_clarification": false
+        "actions": [],
+        "needs_clarification": true
       },
-      "narration": "There is no way through in that direction.",
-      "pass": false
+      "narration": "Do you want to go up or north?",
+      "pass": true
     },
     {
       "id": "x1",
@@ -4643,10 +4647,193 @@
         "needs_clarification": false
       },
       "got": {
-        "actions": [],
+        "actions": [
+          {
+            "type": "take",
+            "args": {
+              "item": "paper_lantern"
+            },
+            "valid": true,
+            "reason": null
+          }
+        ],
         "needs_clarification": false
       },
-      "narration": "The mill creaks. You are not sure how to do that.",
+      "narration": "You carefully take the paper lantern.",
+      "pass": false
+    },
+    {
+      "id": "u1",
+      "category": "added_after_fixes",
+      "input": "walk",
+      "expected": {
+        "actions": [],
+        "needs_clarification": true
+      },
+      "got": {
+        "actions": [],
+        "needs_clarification": true
+      },
+      "narration": "Where do you want to go?",
+      "pass": true
+    },
+    {
+      "id": "u2",
+      "category": "added_after_fixes",
+      "input": "climb the stairs down",
+      "expected": {
+        "actions": [
+          {
+            "type": "move",
+            "args": {
+              "direction": "down"
+            }
+          }
+        ],
+        "needs_clarification": false
+      },
+      "got": {
+        "actions": [
+          {
+            "type": "move",
+            "args": {
+              "direction": "down"
+            },
+            "valid": true,
+            "reason": null
+          }
+        ],
+        "needs_clarification": false
+      },
+      "narration": "You carefully go down to the Wheel Pit, stumble on the black, wet stones, and lose 3 health. Wheel Pit: The great water wheel looms over slippery stones. Its gear shaft has a gap where a cog should sit. You see: pearl button, gear shaft. Exits: up.",
+      "pass": true
+    },
+    {
+      "id": "u3",
+      "category": "added_after_fixes",
+      "input": "sell my whistle",
+      "expected": {
+        "actions": [
+          {
+            "type": "trade",
+            "args": {
+              "item": "tin_whistle",
+              "mode": "sell"
+            }
+          }
+        ],
+        "needs_clarification": false
+      },
+      "got": {
+        "actions": [
+          {
+            "type": "trade",
+            "args": {
+              "npc": "pennywick",
+              "item": "tin_whistle",
+              "mode": "sell"
+            },
+            "valid": false,
+            "reason": "no_npc"
+          }
+        ],
+        "needs_clarification": false
+      },
+      "narration": "There is no one here to deal with.",
+      "pass": true
+    },
+    {
+      "id": "u4",
+      "category": "added_after_fixes",
+      "input": "munch on the apple",
+      "expected": {
+        "actions": [
+          {
+            "type": "use",
+            "args": {
+              "item": "apple"
+            }
+          }
+        ],
+        "needs_clarification": false
+      },
+      "got": {
+        "actions": [
+          {
+            "type": "use",
+            "args": {
+              "item": "apple"
+            },
+            "valid": false,
+            "reason": "health_full"
+          }
+        ],
+        "needs_clarification": false
+      },
+      "narration": "You feel perfectly well, so you save it for later.",
+      "pass": true
+    },
+    {
+      "id": "u5",
+      "category": "added_after_fixes",
+      "input": "would you accept two coins for the honey cake?",
+      "expected": {
+        "actions": [
+          {
+            "type": "talk",
+            "args": {}
+          }
+        ],
+        "needs_clarification": false
+      },
+      "got": {
+        "actions": [
+          {
+            "type": "talk",
+            "args": {
+              "npc": "pennywick",
+              "message": "would you accept two coins for the honey cake?"
+            },
+            "valid": true,
+            "reason": null
+          }
+        ],
+        "needs_clarification": false
+      },
+      "narration": "I'll accept two coins for the honey cake. It's a simple trade, and I'll give you the cake in return.",
+      "pass": true
+    },
+    {
+      "id": "u6",
+      "category": "added_after_fixes",
+      "input": "light my lamp using the oil",
+      "expected": {
+        "actions": [
+          {
+            "type": "use",
+            "args": {
+              "item": "oil_flask",
+              "target": "brass_lantern"
+            }
+          }
+        ],
+        "needs_clarification": false
+      },
+      "got": {
+        "actions": [
+          {
+            "type": "use",
+            "args": {
+              "item": "oil_flask",
+              "target": "brass_lantern"
+            },
+            "valid": true,
+            "reason": null
+          }
+        ],
+        "needs_clarification": false
+      },
+      "narration": "You carefully use the oil flask on the brass lantern, now it is lit.",
       "pass": true
     }
   ]
