@@ -23,3 +23,9 @@
 {"id": "x1", "category": "impossible", "setup": [], "input": "take the silver key", "actions": [{"type": "take", "args": {"item": "silver_key"}}]}
 {"id": "x2", "category": "impossible", "setup": [], "input": "go down", "actions": [{"type": "move", "args": {"direction": "down"}}]}
 {"id": "x3", "category": "negation", "setup": [], "input": "don't take the paper lantern", "actions": []}
+{"id": "u1", "category": "added_after_fixes", "setup": [], "input": "walk", "actions": [], "clarify": true}
+{"id": "u2", "category": "added_after_fixes", "setup": ["go north", "go north"], "input": "climb the stairs down", "actions": [{"type": "move", "args": {"direction": "down"}}]}
+{"id": "u3", "category": "added_after_fixes", "setup": [], "input": "sell my whistle", "actions": [{"type": "trade", "args": {"item": "tin_whistle", "mode": "sell"}}]}
+{"id": "u4", "category": "added_after_fixes", "setup": ["go north", "take the apple"], "input": "munch on the apple", "actions": [{"type": "use", "args": {"item": "apple"}}]}
+{"id": "u5", "category": "added_after_fixes", "setup": ["go north", "go east"], "input": "would you accept two coins for the honey cake?", "actions": [{"type": "talk", "args": {}}]}
+{"id": "u6", "category": "added_after_fixes", "setup": ["go north", "go east", "buy the oil flask", "go west", "go north", "take the brass lantern"], "input": "light my lamp using the oil", "actions": [{"type": "use", "args": {"item": "oil_flask", "target": "brass_lantern"}}]}

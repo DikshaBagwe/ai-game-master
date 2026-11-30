@@ -10,6 +10,7 @@ import time
 
 from app.ai import ParseResult
 from app.engine import ActionResult, Engine
+from app.intent import is_haggling, looks_like_data, unclear_movement
 from app.llm import LLMClient
 from app.grounding import ungrounded
 from app.narration import NOT_UNDERSTOOD, refusal, shop_reply, surroundings, template
@@ -44,6 +45,16 @@ class LLMAI:
         bare = re.fullmatch(r"(\w+(?: up)?) (it|them|that)[.!]?", text.strip().lower())
         if bare and not history:
             return ParseResult(question=f"What do you want to {bare.group(1)}?")
+
+        if looks_like_data(text):
+            return ParseResult(debug={"parser": "code", "reason": "looks like data"})
+        question = unclear_movement(text)
+        if question:
+            return ParseResult(question=question, debug={"parser": "code"})
+        if is_haggling(self.world, text, state):
+            # Bargaining is conversation: nothing is bought or sold.
+            talk = {"type": "talk", "args": {"npc": self.world.shop["id"], "message": text}}
+            return ParseResult(actions=[talk], debug={"parser": "code", "reason": "haggling"})
 
         messages = parser_messages(self.world, state, text, history)
         deadline = time.monotonic() + self.timeout_s
