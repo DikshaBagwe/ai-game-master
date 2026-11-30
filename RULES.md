@@ -70,3 +70,4 @@ The engine enforces every rule here. Content (rooms, items, prices) comes from `
 | `not_enough_coins` | You cannot afford it |
 | `not_sellable` | The shop will not buy it |
 | `game_over` | The game has ended |
+| `invalid_action` | The action is malformed |
