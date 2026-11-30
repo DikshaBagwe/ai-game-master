@@ -8,12 +8,14 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from starlette.exceptions import HTTPException
 
-from app.ai import ModelUnavailable, NoModel
+from app.ai import GameAI, ModelUnavailable
 from app.config import Settings, load_settings
 from app.game import Game, UnknownSession
+from app.llm import LLMClient
+from app.llm_ai import LLMAI
 from app.mock_ai import MockAI
 from app.store import Store
-from app.world import load_world
+from app.world import World, load_world
 
 log = logging.getLogger(__name__)
 
@@ -30,11 +32,18 @@ def _error(status: int, message: str) -> JSONResponse:
     return JSONResponse({"error": message}, status_code=status)
 
 
+def build_ai(settings: Settings, world: World) -> GameAI:
+    if settings.mock_llm:
+        return MockAI(world)
+    client = LLMClient(settings.llm_base_url, settings.llm_model, settings.llm_api_key)
+    return LLMAI(world, client, settings.llm_timeout_s)
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or load_settings()
     world = load_world(settings.world_path)
-    ai = MockAI(world) if settings.mock_llm else NoModel()
-    game = Game(world, Store(settings.database_path), ai, settings.turn_log_path)
+    store = Store(settings.database_path)
+    game = Game(world, store, build_ai(settings, world), settings.turn_log_path)
 
     app = FastAPI(title=world.data["title"])
     app.state.game = game

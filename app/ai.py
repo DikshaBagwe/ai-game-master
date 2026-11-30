@@ -25,18 +25,10 @@ class ParseResult:
 
 
 class GameAI(Protocol):
-    def parse(self, text: str, state: GameState) -> ParseResult: ...
+    def parse(
+        self, text: str, state: GameState, history: dict | None = None
+    ) -> ParseResult: ...
 
     def narrate(
         self, text: str, results: list[ActionResult], state: GameState
     ) -> tuple[str, dict]: ...
-
-
-class NoModel:
-    """Placeholder until the real model client is added."""
-
-    def parse(self, text: str, state: GameState) -> ParseResult:
-        raise ModelUnavailable("No model is connected yet. Start with MOCK_LLM=1.")
-
-    def narrate(self, text, results, state):
-        raise ModelUnavailable("No model is connected yet. Start with MOCK_LLM=1.")

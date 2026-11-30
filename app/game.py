@@ -73,7 +73,8 @@ class Game:
         # (ModelUnavailable) leaves the game exactly as it was.
         started = time.perf_counter()
         command = _answer_pending(self.world, record.get("pending"), text)
-        parsed = self.ai.parse(command, state) if command else ParseResult()
+        history = record.get("history")
+        parsed = self.ai.parse(command, state, history) if command else ParseResult()
         parsed_at = time.perf_counter()
 
         if parsed.question:
@@ -90,7 +91,10 @@ class Game:
         narration, narrator_debug = self.ai.narrate(command, results, new)
         narrated_at = time.perf_counter()
 
-        self.store.put_session(session_id, {"state": new.to_dict(), "pending": None})
+        # Only the last turn is kept, so prompts do not grow over a long game.
+        history = {"input": command, "events": [r.event for r in results]}
+        record = {"state": new.to_dict(), "pending": None, "history": history}
+        self.store.put_session(session_id, record)
         timings = {
             "parse_s": parsed_at - started,
             "engine_s": engine_at - parsed_at,

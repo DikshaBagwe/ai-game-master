@@ -7,15 +7,11 @@ import re
 
 from app.ai import ParseResult
 from app.engine import ActionResult, Engine
+from app.narration import template
+from app.resolve import DIRECTIONS, Ambiguous, resolve_room, resolve_thing
+from app.resolve import clean as _clean
 from app.state import GameState
 from app.world import World
-
-DIRECTIONS = {
-    "north": "north", "n": "north", "south": "south", "s": "south",
-    "east": "east", "e": "east", "west": "west", "w": "west",
-    "up": "up", "u": "up", "upstairs": "up",
-    "down": "down", "d": "down", "downstairs": "down",
-}
 
 # Longer phrases come first so that "pick up" wins over "pick".
 VERBS = [
@@ -34,16 +30,6 @@ VERBS = [
 ]
 
 CARRY_OVER = {"take", "drop", "buy", "sell"}  # "take the apple and the key"
-ARTICLES = r"\b(the|a|an|some|my|this|that)\b"
-
-
-class Ambiguous(Exception):
-    def __init__(self, phrase: str, options: list[str]):
-        super().__init__(phrase)
-        self.phrase = phrase
-        self.options = options
-
-
 class MockAI:
     def __init__(self, world: World):
         self.world = world
@@ -51,7 +37,9 @@ class MockAI:
 
     # ----- parsing ---------------------------------------------------------
 
-    def parse(self, text: str, state: GameState) -> ParseResult:
+    def parse(
+        self, text: str, state: GameState, history: dict | None = None
+    ) -> ParseResult:
         lowered = text.lower().strip().rstrip(".!?")
         verb, rest = self._split_verb(lowered)
         if verb == "talk":  # keep the whole message together
@@ -149,11 +137,7 @@ class MockAI:
             return None
         if words.split()[0] in DIRECTIONS:
             return _act("move", direction=DIRECTIONS[words.split()[0]])
-        for room_id, room in self.world.rooms.items():
-            name = room["name"].lower()
-            if words in (name, room_id.replace("_", " ")) or words in name.split():
-                return _act("move", room=room_id)
-        return _act("move", room=words)
+        return _act("move", room=resolve_room(self.world, words) or words)
 
     def _unlock(self, rest: str, state: GameState) -> dict | None:
         parts = re.split(r"\s+with\s+", rest, maxsplit=1)
@@ -176,79 +160,22 @@ class MockAI:
         phrase = _clean(re.sub(r"\b(door|gate)\b", " ", phrase))
         if phrase in DIRECTIONS:
             return DIRECTIONS[phrase]
-        for room_id, room in self.world.rooms.items():
-            if phrase in (room["name"].lower(), room_id) or phrase in room["name"].lower().split():
-                return room_id
+        room_id = resolve_room(self.world, phrase)
+        if room_id:
+            return room_id
         scope = state.inventory + state.room_items[state.room]
         return self._resolve(phrase, scope + self.world.rooms[state.room].get("fixtures", []))
 
     def _resolve(self, phrase: str, scope: list[str]) -> str:
-        """Match words to an item or fixture id, preferring things within reach."""
-        phrase = _clean(phrase)
-        things = {**self.world.items, **self.world.fixtures}
-        for matches in (
-            [i for i, t in things.items() if phrase in (t["name"], i)],
-            [i for i, t in things.items() if phrase in t.get("aliases", [])],
-        ):
-            reachable = [i for i in matches if i in scope]
-            if len(reachable) > 1:
-                raise Ambiguous(phrase, reachable)
-            if matches:
-                return (reachable or matches)[0]
-        return phrase.replace(" ", "_")  # the engine will reject it
+        return resolve_thing(self.world, phrase, scope)
 
     # ----- narration -------------------------------------------------------
 
     def narrate(
         self, text: str, results: list[ActionResult], state: GameState
     ) -> tuple[str, dict]:
-        lines = []
-        for result in results:
-            if not result.valid:
-                lines.append(REFUSALS.get(result.reason, "That doesn't work."))
-            elif result.type == "talk":
-                lines.append(self._shop_reply(state))
-            else:
-                lines.append(result.event)
-                if result.type == "move" and state.status == "playing":
-                    lines.append(self.engine.describe_room(state))
-        if not results:
-            lines.append("The mill creaks. You are not sure how to do that.")
-        return " ".join(lines), {"narrator": "mock"}
-
-    def _shop_reply(self, state: GameState) -> str:
-        wares = ", ".join(
-            f"the {self.world.name_of(i)} for {price}" for i, price in state.stock.items()
-        )
-        offer = f"Today I have {wares}." if wares else "My shelves are bare today."
-        return f'{self.world.shop["name"]} beams. "Lovely to see you! {offer} No discounts, dear."'
-
-
-REFUSALS = {
-    "no_exit": "There is no way through in that direction.",
-    "locked": "The door won't budge. It is locked.",
-    "already_unlocked": "That way is already open.",
-    "unknown_item": "You know of no such thing.",
-    "not_here": "You can't find that here.",
-    "not_portable": "It is far too heavy or fixed to carry.",
-    "already_carried": "You are already carrying it.",
-    "not_carried": "You aren't carrying that.",
-    "inventory_full": "Your arms are full. Something must be put down first.",
-    "cannot_use": "Nothing happens.",
-    "requirement_not_met": "It's no use yet. Something else needs doing first.",
-    "health_full": "You feel perfectly well, so you save it for later.",
-    "no_npc": "There is no one here to deal with.",
-    "not_in_stock": "That isn't for sale.",
-    "not_enough_coins": "Your purse is too light for that.",
-    "not_sellable": '"Oh, I couldn\'t buy that," comes the reply.',
-    "game_over": "The tale has already ended.",
-    "invalid_action": "You hesitate, unsure what to do.",
-}
+        return template(self.engine, results, state), {"narrator": "mock"}
 
 
 def _act(kind: str, **args) -> dict:
     return {"type": kind, "args": args}
-
-
-def _clean(phrase: str) -> str:
-    return " ".join(re.sub(ARTICLES, " ", phrase).split())
