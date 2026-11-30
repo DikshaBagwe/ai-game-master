@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+data/
+logs/
+*.db
+*.zip
+.pytest_cache/
+.claude/

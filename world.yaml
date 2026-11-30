@@ -1,0 +1,129 @@
+# The Quiet Bell of Mossford Mill
+# All game content lives here. The engine must not hard-code any of it.
+
+title: The Quiet Bell of Mossford Mill
+intro: >
+  The bell of Mossford Mill has not rung all winter. You tie up your little boat
+  at dusk, determined to make it sing again.
+
+start:
+  room: boathouse
+  health: 10
+  coins: 6
+  inventory: []
+
+limits:
+  inventory: 5
+  health: 10
+
+rooms:
+  boathouse:
+    name: Mossy Boathouse
+    description: Green water laps at the planks. A path leads north.
+    exits: { north: willow_path }
+    items: [paper_lantern]
+  willow_path:
+    name: Willow Path
+    description: Long willow branches brush the track. A market glows to the east and the mill stands north.
+    exits: { south: boathouse, east: market, north: mill_yard }
+    items: [apple]
+  market:
+    name: Lamplit Market
+    description: A striped stall is crowded with jars, tins and odds and ends.
+    exits: { west: willow_path }
+    items: []
+  mill_yard:
+    name: Mill Yard
+    description: >
+      Flour dust coats the cobbles. A ladder climbs up, wet steps go down,
+      a granary door faces east and a tower door faces north.
+    exits: { south: willow_path, up: mill_loft, down: wheel_pit, east: granary, north: bell_tower }
+    locked:
+      east: copper_key
+      north: silver_key
+    items: [brass_lantern, millstone]
+  mill_loft:
+    name: Mill Loft
+    description: Sacks sag between the beams. Moonlight slips through a round window.
+    exits: { down: mill_yard }
+    items: [copper_key, bell_clapper, tin_whistle]
+  wheel_pit:
+    name: Wheel Pit
+    description: The great water wheel looms over slippery stones. Its gear shaft has a gap where a cog should sit.
+    exits: { up: mill_yard }
+    items: [pearl_button]
+    fixtures: [gear_shaft]
+    hazard:
+      damage: 3
+      safe_if: { carrying: brass_lantern, flag: lantern_lit }
+      text: You stumble on the black, wet stones.
+  granary:
+    name: Old Granary
+    description: Empty bins line the walls, smelling of last year's wheat.
+    exits: { west: mill_yard }
+    items: [wooden_cog]
+  bell_tower:
+    name: Bell Tower
+    description: A bronze bell hangs silent above you, joined to the mill wheel by a long rope.
+    exits: { south: mill_yard }
+    items: []
+    fixtures: [silent_bell]
+
+fixtures:
+  gear_shaft:  { name: gear shaft, aliases: [shaft, gears] }
+  silent_bell: { name: silent bell, aliases: [bell, bronze bell] }
+
+# value: the price used when trading. Only items with sellable: true can be sold.
+items:
+  brass_lantern: { name: brass lantern, aliases: [lantern, lamp], portable: true }
+  paper_lantern: { name: paper lantern, aliases: [lantern], portable: true }
+  oil_flask:
+    name: oil flask
+    aliases: [oil, flask]
+    portable: true
+    use: { target: brass_lantern, sets_flag: lantern_lit, consumed: true }
+  copper_key: { name: copper key, aliases: [key], portable: true }
+  silver_key: { name: silver key, aliases: [key], portable: true }
+  wooden_cog:
+    name: wooden cog
+    aliases: [cog]
+    portable: true
+    use: { target: gear_shaft, sets_flag: wheel_turning, consumed: true }
+  bell_clapper:
+    name: bell clapper
+    aliases: [clapper]
+    portable: true
+    use: { target: silent_bell, requires_flag: wheel_turning, sets_flag: bell_rung, consumed: true }
+  honey_cake:
+    name: honey cake
+    aliases: [cake]
+    portable: true
+    sellable: true
+    value: 3
+    use: { heal: 4, consumed: true }
+  apple:
+    name: red apple
+    aliases: [apple]
+    portable: true
+    sellable: true
+    value: 2
+    use: { heal: 2, consumed: true }
+  pearl_button: { name: pearl button, aliases: [button, pearl], portable: true, sellable: true, value: 10 }
+  tin_whistle:  { name: tin whistle, aliases: [whistle], portable: true, sellable: true, value: 8 }
+  millstone:    { name: millstone, aliases: [stone], portable: false }
+
+shopkeeper:
+  id: pennywick
+  name: Mrs. Pennywick
+  room: market
+  personality: warm, talkative, loves village gossip, never gives discounts or credit
+  stock: { silver_key: 8, honey_cake: 3, oil_flask: 2 }
+  buys_at: 0.5   # fraction of value, rounded down
+
+win:
+  room: bell_tower
+  requires: { flag: bell_rung }
+  text: The bell booms across the valley, and every window in Mossford lights up. You have won!
+
+lose:
+  text: Your strength gives out, and the mill falls quiet around you. The game is over.
