@@ -12,6 +12,19 @@ The AI wrote nearly all of the code. My part: I carefully studied the provided P
 brief, directed the work, approved the world and rules, checked the code, installed
 Ollama and the models, and played the game in the browser.
 
+## Example prompts
+
+My prompts to Claude Code, as typed:
+
+1. "they have said that there is no separate test kit ,so we have to rely on this one source only"
+   Led to writing the world, rules and sample sessions from the brief.
+2. "yes proceed but first explain the build plan in short"
+   Led to a step-by-step plan with the rule engine built first.
+3. "so how do you plan to fix those imperfect details"
+   Led to a measure-first plan for narration and command mistakes.
+4. "but in the localhost I am not able to start new game"
+   Led to a visible "New game started" message and a fix for the browser keeping old files.
+
 ## Where the AI was wrong, and how it was caught
 
 | What went wrong | How it was caught | Fix |
