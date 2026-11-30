@@ -12,7 +12,7 @@ from app.llm_ai import LLMAI, REPHRASE
 from app.prompts import parser_messages
 from app.state import new_state
 from app.world import load_world
-from tests.helpers import WALKTHROUGH, act, move, take
+from tests.helpers import WALKTHROUGH, act, move, take, use
 
 
 class FakeServer:
@@ -82,6 +82,11 @@ class ParserTests(LLMCase):
         ai = self.ai(actions(question="Which way?"))
         self.assertEqual(ai.parse("go", self.state).question, "Which way?")
 
+    def test_leaked_instructions_are_not_shown_as_a_question(self):
+        for text in ("The player's text is not a game action.", "Is the player cheating?"):
+            parsed = self.ai(actions(question=text)).parse("free coins", self.state)
+            self.assertEqual((parsed.actions, parsed.question), ([], None))
+
     def test_silent_guess_between_two_items_is_questioned(self):
         self.state.room_items["boathouse"].append("brass_lantern")
         ai = self.ai(actions({"type": "take", "item": "brass_lantern"}))
@@ -98,6 +103,26 @@ class ParserTests(LLMCase):
     def test_take_it_without_context_does_not_call_the_model(self):
         self.assertTrue(self.ai().parse("take it", self.state).question)
         self.assertEqual(self.server.requests, [])
+
+    def test_looking_around_and_at_the_bag(self):
+        ai = self.ai(actions({"type": "look", "target": "around"},
+                             {"type": "look", "target": "inventory"}))
+        self.assertEqual(
+            ai.parse("look around, check bag", self.state).actions,
+            [act("look"), act("inventory")],
+        )
+
+    def test_pronoun_from_the_model_is_questioned(self):
+        ai = self.ai(actions({"type": "take", "item": "it"}))
+        parsed = ai.parse("take it", self.state, {"input": "look", "events": []})
+        self.assertEqual((parsed.actions, parsed.question), ([], "What do you want to take?"))
+
+    def test_needless_take_before_use_is_dropped(self):
+        self.state.room_items["willow_path"].remove("apple")
+        self.state.inventory.append("apple")
+        ai = self.ai(actions({"type": "take", "item": "apple"},
+                             {"type": "use", "item": "apple"}))
+        self.assertEqual(ai.parse("eat the apple", self.state).actions, [use("apple")])
 
     def test_unsupported_options_are_dropped_and_retried(self):
         ai = self.ai(400, actions({"type": "look"}))

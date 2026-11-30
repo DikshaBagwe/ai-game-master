@@ -22,6 +22,9 @@ from app.world import World
 MAX_ACTIONS = 10
 MAX_STORY = 900
 REPHRASE = "I didn't quite follow that. Could you say it another way?"
+PRONOUNS = {"it", "them", "that"}
+WHOLE_ROOM = {"", "around", "room", "here", "surroundings", "area"}
+BAG = {"inventory", "bag", "pockets"}
 
 
 class LLMAI:
@@ -90,13 +93,39 @@ class LLMAI:
             raise ValueError("too many actions")
 
         actions, projected = [], state
-        for entry in data["actions"]:
+        entries = data["actions"]
+        for index, entry in enumerate(entries):
             action = self._read_action(entry, text, projected)
+            if action["args"].get("item") in PRONOUNS:
+                return [], f"What do you want to {action['type']}?"
+            following = entries[index + 1] if index + 1 < len(entries) else None
+            if self._is_needless_take(action, following, projected):
+                continue
             actions.append(action)
             projected, _ = self.engine.run(projected, [action])
         question = data.get("question")
-        question = question.strip()[:200] if isinstance(question, str) else None
-        return actions, question or None
+        return actions, self._player_question(question)
+
+    @staticmethod
+    def _player_question(question) -> str | None:
+        """Show a model question only if it really is one, addressed to the player."""
+        if not isinstance(question, str):
+            return None
+        question = question.strip()
+        leaked = re.search(r"player|json|action|instruction|your role", question.lower())
+        if not question.endswith("?") or len(question) > 200 or leaked:
+            return None
+        return question
+
+    def _is_needless_take(self, action: dict, following, state: GameState) -> bool:
+        """Small models often add "take X" before using an X that is already carried."""
+        item = action["args"].get("item")
+        if action["type"] != "take" or item not in state.inventory:
+            return False
+        if not isinstance(following, dict) or following.get("type") not in ("use", "drop"):
+            return False
+        words = str(following.get("item", ""))
+        return resolve_thing(self.world, words, state.inventory) == item
 
     def _read_action(self, entry, text: str, state: GameState) -> dict:
         if not isinstance(entry, dict) or entry.get("type") not in ACTION_TYPES:
@@ -122,7 +151,11 @@ class LLMAI:
             args = self._read_move(get("direction"), get("room"))
         elif kind == "look":
             target = get("target") or get("item")
-            args = {"target": self._thing(target, state)} if target else {}
+            words = clean(target or "")
+            if words in BAG:
+                return {"type": "inventory", "args": {}}
+            whole = words in WHOLE_ROOM or words == state.room
+            args = {} if whole else {"target": self._thing(target, state)}
         elif kind == "trade":
             mode = (get("mode", True) or "").lower()
             if mode not in ("buy", "sell"):
@@ -214,7 +247,7 @@ class LLMAI:
             messages = narrator_messages(happened)
 
         deadline = time.monotonic() + self.timeout_s
-        raw = self.client.chat(messages, deadline, 220, 0.7)
+        raw = self.client.chat(messages, deadline, 220, 0.3)
         debug = {"narrator": "llm", "input": messages, "output": raw}
         problem = self._story_problem(raw, happened, state, bool(talk))
         if problem:
