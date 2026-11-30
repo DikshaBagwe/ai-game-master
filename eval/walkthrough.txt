@@ -1,0 +1,30 @@
+go north
+go east
+buy the oil flask
+go west
+go north
+take the brass lantern
+use the oil flask on the brass lantern
+climb up
+take the copper key, the bell clapper and the tin whistle
+go down
+go down
+take the pearl button
+go up
+unlock the east door with the copper key
+go south
+go east
+sell the tin whistle
+sell the pearl button
+buy the silver key
+go west
+go north
+go east
+take the wooden cog
+go west
+go down
+fit the wooden cog on the gear shaft
+go up
+unlock the north door with the silver key
+go north
+use the bell clapper on the silent bell

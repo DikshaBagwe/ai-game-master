@@ -1,0 +1,85 @@
+"""HTTP API."""
+
+import logging
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field
+from starlette.exceptions import HTTPException
+
+from app.ai import ModelUnavailable, NoModel
+from app.config import Settings, load_settings
+from app.game import Game, UnknownSession
+from app.mock_ai import MockAI
+from app.store import Store
+from app.world import load_world
+
+log = logging.getLogger(__name__)
+
+
+class SessionRequest(BaseModel):
+    session_id: str = Field(strict=True, min_length=1, max_length=200)
+
+
+class TurnRequest(SessionRequest):
+    input: str = Field(strict=True)
+
+
+def _error(status: int, message: str) -> JSONResponse:
+    return JSONResponse({"error": message}, status_code=status)
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    settings = settings or load_settings()
+    world = load_world(settings.world_path)
+    ai = MockAI(world) if settings.mock_llm else NoModel()
+    game = Game(world, Store(settings.database_path), ai, settings.turn_log_path)
+
+    app = FastAPI(title=world.data["title"])
+    app.state.game = game
+
+    @app.exception_handler(RequestValidationError)
+    def bad_request(request: Request, error: RequestValidationError):
+        return _error(400, "Malformed JSON or missing or invalid fields.")
+
+    @app.exception_handler(UnknownSession)
+    def not_found(request: Request, error: UnknownSession):
+        return _error(404, str(error))
+
+    @app.exception_handler(ModelUnavailable)
+    def unavailable(request: Request, error: ModelUnavailable):
+        log.warning("model unavailable: %s", error)
+        return _error(503, "The storyteller is unavailable. Please try again.")
+
+    @app.exception_handler(HTTPException)
+    def http_error(request: Request, error: HTTPException):
+        return _error(error.status_code, str(error.detail))
+
+    @app.exception_handler(Exception)
+    def crashed(request: Request, error: Exception):
+        log.error("unexpected error", exc_info=error)
+        return _error(500, "Something went wrong.")
+
+    @app.get("/api/health")
+    def health():
+        return {"ok": True}
+
+    # Plain functions run in a thread pool, so slow model calls don't block others.
+    @app.post("/api/new")
+    def new_game(request: SessionRequest):
+        return game.new(request.session_id)
+
+    @app.post("/api/turn")
+    def turn(request: TurnRequest):
+        return game.turn(request.session_id, request.input)
+
+    @app.post("/api/save")
+    def save(request: SessionRequest):
+        return game.save(request.session_id)
+
+    @app.post("/api/load")
+    def load(request: SessionRequest):
+        return game.load(request.session_id)
+
+    return app

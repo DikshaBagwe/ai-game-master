@@ -1,0 +1,7 @@
+fastapi==0.157.0
+starlette==1.6.0
+pydantic==2.13.2
+uvicorn==0.53.0
+PyYAML==6.0.3
+# used by the API tests
+httpx==0.26.0
