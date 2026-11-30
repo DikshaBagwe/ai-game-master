@@ -136,5 +136,5 @@ Full report: `eval_results.json`. History: [eval/FINDINGS.md](eval/FINDINGS.md).
 - **Coins:** repeatedly buying back and reselling goods could leave too few coins for
   the silver key.
 - **Debug panel** shows turns from the current page visit only.
-- **Not verified:** installing the dependencies from scratch through `make`, macOS,
-  Linux and Firefox. `make test` passed on Windows using already installed packages.
+- **Not verified:** macOS, Linux and Firefox. `make test`, including the dependency
+  install, was checked on Windows only.
