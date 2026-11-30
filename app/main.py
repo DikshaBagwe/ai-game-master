@@ -74,6 +74,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def health():
         return {"ok": True}
 
+    @app.get("/api/info")
+    def info():
+        return {"model": "mock" if settings.mock_llm else settings.llm_model}
+
     # Plain functions run in a thread pool, so slow model calls don't block others.
     @app.post("/api/new")
     def new_game(request: SessionRequest):

@@ -1,0 +1,60 @@
+look around
+take the paper lantern
+go north
+take the apple
+go east
+ask what is for sale
+go west
+go north
+look around
+drop the paper lantern
+take the brass lantern
+go up
+look around
+take the tin whistle
+go down
+go south
+go east
+sell the tin whistle
+buy the oil flask
+say thank you
+go west
+go north
+use the oil flask on the brass lantern
+what am I carrying?
+go down
+take the pearl button
+go up
+go south
+go east
+sell the pearl button
+buy the honey cake
+ask about village gossip
+go west
+go south
+look around
+go north
+go north
+go up
+take the copper key
+take the bell clapper
+go down
+use the copper key on the east door
+go east
+take the wooden cog
+go west
+look at the millstone
+go south
+go east
+ask what is for sale
+buy the silver key
+go west
+go north
+go down
+use the wooden cog on the gear shaft
+go up
+look around
+what am I carrying?
+go south
+go north
+look around
