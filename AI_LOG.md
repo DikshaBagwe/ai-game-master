@@ -37,4 +37,4 @@ My prompts to Claude Code, as typed:
 
 ## Hours spent
 
-**Hours:** about 4–5 so far.
+**Hours:** about 6–7.

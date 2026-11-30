@@ -3,7 +3,7 @@
 A text adventure where you type in plain English, a small local model narrates, and code
 enforces every rule.
 
-**Demo video:** TODO add the unlisted link
+**Demo video:** <https://drive.google.com/file/d/1qgfSwcUCSrieB3V1pgAsjZWqiWmSltp_/view?usp=sharing>
 
 ## Setup
 
