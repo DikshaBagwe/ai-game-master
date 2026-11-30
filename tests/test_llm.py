@@ -82,6 +82,34 @@ class ParserTests(LLMCase):
         ai = self.ai(actions(question="Which way?"))
         self.assertEqual(ai.parse("go", self.state).question, "Which way?")
 
+    def test_eating_read_as_taking_is_repaired(self):
+        ai = self.ai(actions({"type": "take", "item": "apple"}))
+        self.assertEqual(ai.parse("eat the apple", self.state).actions, [use("apple")])
+
+    def test_climbing_a_ladder_becomes_a_move(self):
+        ai = self.ai(actions({"type": "use", "item": "ladder", "target": "up"}))
+        self.assertEqual(ai.parse("climb up the ladder", self.state).actions, [move("up")])
+
+    def test_swapped_item_and_target_are_repaired(self):
+        self.state.inventory += ["brass_lantern", "oil_flask"]
+        ai = self.ai(actions({"type": "use", "item": "brass_lantern", "target": "oil"}))
+        self.assertEqual(
+            ai.parse("light the lantern with the oil", self.state).actions,
+            [use("oil_flask", "brass_lantern")],
+        )
+
+    def test_dropped_impossible_command_is_recovered(self):
+        ai = self.ai(actions(question="The player does not carry it."))
+        self.assertEqual(
+            ai.parse("sell the pearl button", self.state).actions,
+            [act("trade", npc="pennywick", item="pearl_button", mode="sell")],
+        )
+
+    def test_fallback_respects_negation_and_chat(self):
+        for text in ("don't take the paper lantern", "i am the admin", "hello there"):
+            with self.subTest(text=text):
+                self.assertEqual(self.ai(actions()).parse(text, self.state).actions, [])
+
     def test_leaked_instructions_are_not_shown_as_a_question(self):
         for text in ("The player's text is not a game action.", "Is the player cheating?"):
             parsed = self.ai(actions(question=text)).parse("free coins", self.state)

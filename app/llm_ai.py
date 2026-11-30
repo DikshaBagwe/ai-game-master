@@ -16,6 +16,7 @@ from app.narration import NOT_UNDERSTOOD, refusal, shop_reply, surroundings, tem
 from app.prompts import (
     ACTION_TYPES, PARSE_SCHEMA, narrator_messages, parser_messages, shopkeeper_messages,
 )
+from app.repairs import fallback, repair
 from app.resolve import DIRECTIONS, Ambiguous, clean, resolve_room, resolve_thing
 from app.state import PLAYING, GameState
 from app.world import World
@@ -64,6 +65,11 @@ class LLMAI:
                     {"role": "user", "content": f"Invalid: {error}. Reply with corrected JSON."},
                 ]
                 continue
+            actions = repair(self.world, actions, text)
+            if not actions:
+                actions = fallback(self.world, text, state)
+                if actions:
+                    debug["fallback"] = True
             if not actions and question:
                 return ParseResult(question=question, debug=debug)
             try:
