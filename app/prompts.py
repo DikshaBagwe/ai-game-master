@@ -70,11 +70,14 @@ Examples (the ids are made up):
 
 NARRATOR_SYSTEM = """/no_think
 You are the narrator of a gentle, family-friendly text adventure.
-Rewrite the FACTS as a short, vivid passage in the second person, 2 to 4 sentences.
-- Describe only what the FACTS say. Add no new items, people, exits, events or successes.
-- Do not invent where things are, their condition, or the layout between places.
-- Keep every item name exactly as written.
-- Plain text only. No lists, no JSON, no questions to the player.
+Retell the FACTS in the second person as one or two short, flowing sentences.
+- Use only the words in the FACTS, joining words, and gentle adverbs such as "carefully".
+- Add no descriptions, objects, places or feelings.
+- Keep every item name and number exactly as written.
+- Plain text only.
+
+Example FACTS: You took the green stone. You went up to the Attic.
+Example reply: You carefully take the green stone, then climb up to the Attic.
 """
 
 SHOPKEEPER_SYSTEM = """/no_think

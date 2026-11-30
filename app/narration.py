@@ -36,14 +36,14 @@ def refusal(result: ActionResult) -> str:
 
 def facts(engine: Engine, results: list[ActionResult], state: GameState) -> list[str]:
     """What actually happened, in order. Only successful actions are included."""
-    lines = []
-    for result in results:
-        if not result.valid:
-            continue
-        lines.append(result.event)
-        if result.type == "move" and state.status == PLAYING:
-            lines.append(engine.describe_room(state))
-    return lines
+    done = [r for r in results if r.valid]
+    return [r.event for r in done] + surroundings(engine, done, state)
+
+
+def surroundings(engine: Engine, results: list[ActionResult], state: GameState) -> list[str]:
+    """The room you ended up in, described once, if you moved."""
+    moved = any(r.valid and r.type == "move" for r in results)
+    return [engine.describe_room(state)] if moved and state.status == PLAYING else []
 
 
 def shop_reply(engine: Engine, state: GameState) -> str:
@@ -57,9 +57,8 @@ def template(engine: Engine, results: list[ActionResult], state: GameState) -> s
     lines = []
     for result in results:
         if not result.valid:
-            lines.append(refusal(result))
-        elif result.type == "talk":
-            lines.append(shop_reply(engine, state))
-        else:
-            lines += facts(engine, [result], state)
+            continue
+        lines.append(shop_reply(engine, state) if result.type == "talk" else result.event)
+    lines += surroundings(engine, results, state)
+    lines += [refusal(r) for r in results if not r.valid]
     return " ".join(lines) or NOT_UNDERSTOOD

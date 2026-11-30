@@ -184,6 +184,29 @@ class NarratorTests(LLMCase):
         story, debug = self.narrate([talk], '"The silver key is 8 coins, dear."')
         self.assertNotIn("rejected", debug)
 
+    def test_embellishments_are_replaced_by_the_facts(self):
+        for lie in ("You take the paper lantern beside an old oak tree.",
+                    "You take the paper lantern. It glows softly.",
+                    "You did not take the paper lantern.",
+                    "You take the paper lantern for 9 coins."):
+            with self.subTest(lie=lie):
+                story, debug = self.narrate([take("paper_lantern")], lie)
+                self.assertEqual(story, "You took the paper lantern.")
+                self.assertIn("rejected", debug)
+
+    def test_room_is_described_once_by_code(self):
+        story, _ = self.narrate(
+            [move("north"), move("north")],
+            "You walk north to the Willow Path, then head north to the Mill Yard.",
+        )
+        self.assertEqual(story.count("Flour dust coats the cobbles"), 1)
+        self.assertNotIn("Willow branches", json.dumps(self.server.requests))
+
+    def test_looking_needs_no_model(self):
+        story, _ = self.narrate([act("look")])
+        self.assertIn("Mossy Boathouse", story)
+        self.assertEqual(self.server.requests, [])
+
     def test_winning_text_is_always_added(self):
         for step in WALKTHROUGH[:-1]:
             self.state, _ = self.engine.run(self.state, [step])

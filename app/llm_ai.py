@@ -11,7 +11,8 @@ import time
 from app.ai import ParseResult
 from app.engine import ActionResult, Engine
 from app.llm import LLMClient
-from app.narration import NOT_UNDERSTOOD, facts, refusal, template
+from app.grounding import ungrounded
+from app.narration import NOT_UNDERSTOOD, refusal, shop_reply, surroundings, template
 from app.prompts import (
     ACTION_TYPES, PARSE_SCHEMA, narrator_messages, parser_messages, shopkeeper_messages,
 )
@@ -230,41 +231,54 @@ class LLMAI:
     def narrate(
         self, text: str, results: list[ActionResult], state: GameState
     ) -> tuple[str, dict]:
-        happened = facts(self.engine, results, state)
-        # Nothing happened: code writes the reply, so no success can be invented.
-        if not happened:
+        done = [r for r in results if r.valid]
+        talk = next((r for r in done if r.type == "talk"), None)
+        # Looking and checking the bag are pure facts, so code reports them.
+        events = [r.event for r in done if r.type not in ("look", "inventory", "talk")]
+        # Nothing for the model to tell: code writes the reply.
+        if not talk and not events:
             story = template(self.engine, results, state) if results else NOT_UNDERSTOOD
-            return story, {"narrator": "template"}
+            return self._finish(story, state), {"narrator": "template"}
 
-        talk = next((r for r in results if r.valid and r.type == "talk"), None)
+        ending = self._ending(state)
+        events = [e.removesuffix(" " + ending) if ending else e for e in events]
         if talk:
-            others = [f for f in happened if f != talk.event]
             said = talk.args.get("message") or text
-            messages = shopkeeper_messages(self.world, state, others, said)
-        elif all(r.type == "inventory" for r in results):
-            return template(self.engine, results, state), {"narrator": "template"}
+            messages = shopkeeper_messages(self.world, state, events, said)
+            temperature = 0.3
         else:
-            messages = narrator_messages(happened)
+            messages = narrator_messages(events)
+            temperature = 0.2
 
         deadline = time.monotonic() + self.timeout_s
-        raw = self.client.chat(messages, deadline, 220, 0.3)
+        raw = self.client.chat(messages, deadline, 160, temperature)
         debug = {"narrator": "llm", "input": messages, "output": raw}
-        problem = self._story_problem(raw, happened, state, bool(talk))
+        problem = self._story_problem(raw, events, state, bool(talk))
+        if not problem and not talk:
+            problem = ungrounded(raw, events)
         if problem:
             debug["rejected"] = problem
-            successes = [r for r in results if r.valid]
-            story = template(self.engine, successes, state)
+            story = " ".join([*events, *([shop_reply(self.engine, state)] if talk else [])])
         else:
             story = raw
 
-        # Code, not the model, reports failures and the ending.
-        story = " ".join([story, *[refusal(r) for r in results if not r.valid]])
-        if state.status != PLAYING:
-            key = "win" if state.status == "won" else "lose"
-            ending = self.world.data[key]["text"]
-            if ending not in story:
-                story = f"{story} {ending}"
-        return story, debug
+        # Code, not the model, describes the room, other facts, failures and the ending.
+        reported = [r.event for r in done if r.type in ("look", "inventory")]
+        rest = [*reported, *surroundings(self.engine, results, state),
+                *[refusal(r) for r in results if not r.valid]]
+        return self._finish(" ".join([story, *rest]), state), debug
+
+    def _ending(self, state: GameState) -> str | None:
+        if state.status == PLAYING:
+            return None
+        return self.world.data["win" if state.status == "won" else "lose"]["text"]
+
+    def _finish(self, story: str, state: GameState) -> str:
+        """Make sure the closing message appears exactly when the game has ended."""
+        ending = self._ending(state)
+        if ending and ending not in story:
+            story = f"{story} {ending}"
+        return story.strip()
 
     def _story_problem(
         self, story: str, happened: list[str], state: GameState, talking: bool
