@@ -47,7 +47,22 @@ Read these with care:
 | Shopkeeper agreed to a lower price in words ("one coin", "two coins"); no coins or items moved | Fixed afterwards: bargaining gets a fixed reply |
 | Shopkeeper invented a blacksmith, a ledger room and a recipe | Open |
 
-The two "fixed afterwards" changes have unit tests but are **not yet in an eval run**.
+## Final run
+
+Run after the two later fixes, with the web page added. Report: `../eval_results.json`.
+
+| Measure | Result |
+|---|---|
+| Action accuracy / state match | 100% / 100% |
+| Rule violations / request errors | 0 / 0 |
+| Walkthrough won | yes |
+| Original extra cases / added phrasings | 24 of 25 / 6 of 6 |
+| Latency p50 / p90 | 2.78 / 4.20 s |
+| 60-turn session, first 10 / last 10 | 2.79 / 2.98 s |
+
+Both later fixes passed. The polite "could you please pick that paper lantern up for
+me" still becomes talk. The shopkeeper still embellishes, for example saying the oil
+flask "is perfect for brewing tea".
 
 ## Narration trade-off
 
