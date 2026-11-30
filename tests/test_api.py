@@ -98,6 +98,7 @@ class WebTests(ApiCase):
             response = self.client.get(path)
             self.assertEqual(response.status_code, 200, path)
             self.assertIn(expected, response.text)
+            self.assertEqual(response.headers["cache-control"], "no-cache")
 
     def test_world_info(self):
         body = self.client.get("/api/world").json()

@@ -51,6 +51,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(title=world.data["title"])
     app.state.game = game
 
+    @app.middleware("http")
+    async def check_for_new_files(request: Request, call_next):
+        """Stop browsers running an old copy of the page after an update."""
+        response = await call_next(request)
+        if not request.url.path.startswith("/api/"):
+            response.headers["Cache-Control"] = "no-cache"
+        return response
+
     @app.exception_handler(RequestValidationError)
     def bad_request(request: Request, error: RequestValidationError):
         return _error(400, "Malformed JSON or missing or invalid fields.")

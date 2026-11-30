@@ -175,6 +175,7 @@ function newGame() {
       redraw();
       $("debug-turns").replaceChildren();
       drawState();
+      if (returning) say(`New game started at ${new Date().toLocaleTimeString()}.`, "note");
       showIntro();
       const examples = $("story").lastElementChild;
       say(scene);
