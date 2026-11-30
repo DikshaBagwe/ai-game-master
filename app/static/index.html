@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Text adventure</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1 id="title">Text adventure</h1>
+    <div class="controls">
+      <button type="button" id="new-game">New game</button>
+      <button type="button" id="save-game">Save</button>
+      <button type="button" id="load-game">Load</button>
+      <button type="button" id="debug-toggle" aria-expanded="false" aria-controls="debug">
+        Show debug
+      </button>
+    </div>
+  </header>
+
+  <main id="layout">
+    <section class="play" aria-label="Story">
+      <div id="story" role="log" aria-live="polite" tabindex="0"></div>
+      <p id="thinking" role="status" hidden></p>
+      <form id="command-form" autocomplete="off">
+        <label for="command">Your command</label>
+        <div class="row">
+          <input type="text" id="command" maxlength="500" placeholder="What do you do?">
+          <button type="submit" id="send">Send</button>
+        </div>
+      </form>
+    </section>
+
+    <aside class="state" aria-label="Your status">
+      <h2>You are in</h2>
+      <p id="room" class="big">-</p>
+      <h2>Inventory <span id="inventory-count"></span></h2>
+      <ul id="inventory"></ul>
+      <dl>
+        <dt>Health</dt><dd id="health">-</dd>
+        <dt>Coins</dt><dd id="coins">-</dd>
+        <dt>Status</dt><dd id="status">-</dd>
+      </dl>
+    </aside>
+
+    <aside id="debug" aria-label="Debug information" hidden>
+      <h2>Debug</h2>
+      <p class="hint">Newest turn first.</p>
+      <div id="debug-turns"></div>
+    </aside>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

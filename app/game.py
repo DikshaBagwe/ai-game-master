@@ -30,6 +30,7 @@ class Game:
         self.store = store
         self.ai = ai
         self.log_path = Path(log_path)
+        self._last_turn: dict[str, dict] = {}  # for the debug panel
         # One lock per session stops two requests from overwriting each other.
         self._locks: defaultdict[str, threading.Lock] = defaultdict(threading.Lock)
 
@@ -53,8 +54,18 @@ class Game:
             self.store.put_session(session_id, record)
         return {"state": GameState.from_dict(record["state"]).public()}
 
+    def current(self, session_id: str) -> dict:
+        """The state of an existing game, with a description of where the player is."""
+        state = GameState.from_dict(self._session(session_id)["state"])
+        return {"state": state.public(), "scene": self.engine.describe_room(state)}
+
+    def last_turn(self, session_id: str) -> dict:
+        self._session(session_id)
+        return {"turn": self._last_turn.get(session_id)}
+
     def turn(self, session_id: str, text: str) -> dict:
         with self._locks[session_id]:
+            self._last_turn.pop(session_id, None)
             return self._turn(session_id, text.strip()[:MAX_INPUT])
 
     def _session(self, session_id: str) -> dict:
@@ -117,6 +128,7 @@ class Game:
             "narration": narration,
             "timings": {name: round(value, 4) for name, value in timings.items()},
         }
+        self._last_turn[session_id] = entry
         try:
             self.log_path.parent.mkdir(parents=True, exist_ok=True)
             with open(self.log_path, "a", encoding="utf-8") as handle:

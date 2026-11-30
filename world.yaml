@@ -6,6 +6,11 @@ intro: >
   The bell of Mossford Mill has not rung all winter. You tie up your little boat
   at dusk, determined to make it sing again.
 
+examples:
+  - look around
+  - take the paper lantern
+  - go north
+
 start:
   room: boathouse
   health: 10

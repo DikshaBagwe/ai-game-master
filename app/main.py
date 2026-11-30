@@ -1,10 +1,12 @@
 """HTTP API."""
 
 import logging
+from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from starlette.exceptions import HTTPException
 
@@ -18,6 +20,7 @@ from app.store import Store
 from app.world import World, load_world
 
 log = logging.getLogger(__name__)
+STATIC = Path(__file__).parent / "static"
 
 
 class SessionRequest(BaseModel):
@@ -78,6 +81,27 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def info():
         return {"model": "mock" if settings.mock_llm else settings.llm_model}
 
+    @app.get("/api/world")
+    def world_info():
+        """Names and intro text for the web page, all taken from world.yaml."""
+        things = {**world.rooms, **world.items, **world.fixtures}
+        return {
+            "title": world.data["title"],
+            "intro": world.data["intro"].strip(),
+            "examples": world.data.get("examples", []),
+            "inventory_limit": world.inventory_limit,
+            "max_health": world.max_health,
+            "names": {thing_id: thing["name"] for thing_id, thing in things.items()},
+        }
+
+    @app.get("/api/state")
+    def current(session_id: str):
+        return game.current(session_id)
+
+    @app.get("/api/debug")
+    def debug(session_id: str):
+        return game.last_turn(session_id)
+
     # Plain functions run in a thread pool, so slow model calls don't block others.
     @app.post("/api/new")
     def new_game(request: SessionRequest):
@@ -95,4 +119,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def load(request: SessionRequest):
         return game.load(request.session_id)
 
+    # Last, so that it never hides an /api route.
+    app.mount("/", StaticFiles(directory=STATIC, html=True), name="web")
     return app

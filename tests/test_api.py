@@ -92,6 +92,38 @@ class ContractTests(ApiCase):
         self.assertEqual(body["state"]["coins"], 6)
 
 
+class WebTests(ApiCase):
+    def test_page_and_assets_are_served(self):
+        for path, expected in (("/", "<form"), ("/app.js", "/api/turn"), ("/style.css", "body")):
+            response = self.client.get(path)
+            self.assertEqual(response.status_code, 200, path)
+            self.assertIn(expected, response.text)
+
+    def test_world_info(self):
+        body = self.client.get("/api/world").json()
+        self.assertEqual(body["inventory_limit"], 5)
+        self.assertEqual(body["names"]["boathouse"], "Mossy Boathouse")
+        self.assertTrue(2 <= len(body["examples"]) <= 3)
+
+    def test_current_state(self):
+        self.turn("go north")
+        body = self.client.get("/api/state", params={"session_id": "g1"}).json()
+        self.assertEqual(body["state"]["room"], "willow_path")
+        self.assertIn("Willow Path", body["scene"])
+
+    def test_debug_shows_the_last_turn_only(self):
+        self.turn("go west")
+        entry = self.client.get("/api/debug", params={"session_id": "g1"}).json()["turn"]
+        self.assertEqual(entry["results"][0]["reason"], "no_exit")
+        self.assertIn("engine_s", entry["timings"])
+
+    def test_unknown_session_and_route(self):
+        for path in ("/api/state?session_id=no", "/api/debug?session_id=no", "/api/nothing"):
+            response = self.client.get(path)
+            self.assertEqual(response.status_code, 404, path)
+            self.assertEqual(set(response.json()), {"error"})
+
+
 class FailureTests(ApiCase):
     def check_unchanged(self, broken_method):
         def fail(*args):
