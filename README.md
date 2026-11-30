@@ -79,7 +79,17 @@ logged to `logs/turns.jsonl`.
 
 ## Screenshots
 
-TODO add 2-3 images in `screenshots/` and link them here.
+Normal play, with the status and debug panels:
+
+![Taking an item and running three actions in one command](screenshots/play.png)
+
+A refused purchase and a refused bargain:
+
+![The shopkeeper keeping her prices](screenshots/rejected.png)
+
+An unclear command:
+
+![The game asking where the player wants to go](screenshots/question.png)
 
 ## Eval findings
 
@@ -126,5 +136,5 @@ Full report: `eval_results.json`. History: [eval/FINDINGS.md](eval/FINDINGS.md).
 - **Coins:** repeatedly buying back and reselling goods could leave too few coins for
   the silver key.
 - **Debug panel** shows turns from the current page visit only.
-- **Not verified:** the `make` targets (no `make` on the development laptop), macOS,
-  Linux and Firefox.
+- **Not verified:** installing the dependencies from scratch through `make`, macOS,
+  Linux and Firefox. `make test` passed on Windows using already installed packages.
